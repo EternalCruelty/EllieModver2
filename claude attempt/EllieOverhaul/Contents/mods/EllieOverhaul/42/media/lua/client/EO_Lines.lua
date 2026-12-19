@@ -64,7 +64,7 @@ EO.Work = {
         "Do I hand you wrenches or stay out of the way?" },
     Garden = { "A garden. We're basically farmers now.", "I'll cheer you on from here. Supportively.", "Dirt. Everywhere. Delightful.",
         "Grow, little vegetables. Grow." },
-    Chop = { "Timber! Okay, no, don't say it.", "Nice swing. Just don't hit me.", "Lumberjack vibes. Very hot." },
+    Chop = { "Timber! Okay, no, don't say it.", "Nice swing. Just don't hit me.", "Lumberjack vibes. Very impressive." },
     Medical = { "Don't look at it. Just don't look.", "Gentle, gentle! Ow, I felt that.", "Okay, I'm here. Breathe." },
     Sew = { "I'm terrible at sewing. Keep going.", "Patching up the world, one hole at a time." },
     Fire = { "Fire. Warm. Good.", "Don't set yourself on fire. Please.", "Handy with the flames, huh." },
@@ -91,4 +91,4 @@ EO.Arc = {
 }
 
 -- Quick thank-you when a gift is handed over with zombies nearby (exactly 3 lines: the game picks 1-3).
-EO.GiftQuick = { "Thanks. Seriously. Later.", "Got it. I'll thank you properly later.", "Cool. Zombies first, hugs after." }
+EO.GiftQuick = { "Thanks. Seriously. Later.", "Got it. Appreciate it.", "Cool. Zombies first. I'll check it out later." }
