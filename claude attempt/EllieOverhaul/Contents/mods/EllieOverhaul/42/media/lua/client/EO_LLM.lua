@@ -160,6 +160,8 @@ local function sendNow(job)
         "max_tokens=" .. tostring(job.maxTokens or 220),
         "system=" .. escape(job.system),
         "user=" .. escape(job.user),
+        "chat=" .. (job.chat and "1" or "0"),
+        "conversation=" .. escape(job.conversation or ""),
         "end=1",
         "",
     }, "\n")
@@ -171,8 +173,10 @@ local function sendNow(job)
 end
 
 -- cb(text, err) runs when the answer (or an error) arrives. Returns false if the queue is full.
-function LLM.request(system, user, cb)
-    local job = { system = system, user = user, cb = cb }
+function LLM.request(system, user, cb, options)
+    options = options or {}
+    local job = { system = system, user = user, cb = cb, chat = options.chat == true,
+        conversation = options.conversation }
     if inflight then
         if #queue >= 2 then return false end
         table.insert(queue, job)
