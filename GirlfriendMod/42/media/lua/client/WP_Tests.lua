@@ -1,7 +1,7 @@
 -- Oyun içi testler: modun özelliklerini karakterin yanında gerçekten çalıştırıp sonucu kaydeder.
 -- Açmak: Seçenekler > Modlar > Girlfriend Mod > "Test menüsünü göster". Sonra yere sağ tık >
 --   "WP testleri" > Tümü / Emily / Diğer özellikler / tek tek bir grup.
--- Sonuçlar console.txt'ye "[WP TEST]" satırları olarak ve Zomboid/Lua/WP_test_results.txt dosyasına yazılır.
+-- Sonuçlar console.txt'ye "[WP TEST]" satırları ve modun Build 42.23 ModStorage alanındaki WP_test_results.txt dosyasına yazılır.
 -- Testler sırasında karakter ölümsüz ve zombilere görünmez olur; test zombileri, cesetler, kan, eşyalar ve kamp
 --   ateşleri test bitince kaldırılır, karakter ve Emily eski yerine ve ayarlarına döner. Yine de denemelik
 --   bir kayıtta çalıştır.
