@@ -23,7 +23,7 @@ LOCAL LLM (SINGLEPLAYER)
 2. Run tools/run_bridge.bat (or: python tools/ellie_llm_bridge.py).
    Python 3 is required. Leave the bridge running while you play.
    Optional custom folder: --dir "D:/path/to/Zomboid/Lua"
-3. In the F5 window, enter the server endpoint (default http://127.0.0.1:8080) and press Connect.
+3. In the F5 window, enter the server endpoint (default http://localhost:11434) and press Connect.
 4. Wait for Connected, select Local LLM, then press Apply.
 Generated lines are requested in the background. If the bridge or server is unavailable,
 the bundled Ellie dialogue is used instead. The game and bridge communicate through files
