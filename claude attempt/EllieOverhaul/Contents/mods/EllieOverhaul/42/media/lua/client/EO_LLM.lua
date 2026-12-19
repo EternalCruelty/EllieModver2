@@ -18,7 +18,7 @@ local GF = WP.GF
 local LLM = { pool = {}, wanted = {}, fails = 0, bridgeAlive = false, serverOk = false, model = "", err = "" }
 EO.LLM = LLM
 
-LLM.cfg = { endpoint = "http://127.0.0.1:8080", model = "local", mode = "ellie", showAtStart = "1" }
+LLM.cfg = { endpoint = "http://localhost:11434", model = "local", mode = "ellie", showAtStart = "1" }
 LLM.windowOpen = false
 
 local FILE_CONFIG, FILE_STATUS = "EllieLLM_config.txt", "EllieLLM_status.txt"
@@ -122,7 +122,7 @@ end
 -- Save the endpoint and wait for the bridge to report on it.
 function LLM.connect(endpoint)
     endpoint = trim(endpoint)
-    if endpoint == "" then endpoint = "http://127.0.0.1:8080" end
+    if endpoint == "" then endpoint = "http://localhost:11434" end
     LLM.cfg.endpoint = endpoint
     LLM.saveConfig()
     LLM.connecting = true
