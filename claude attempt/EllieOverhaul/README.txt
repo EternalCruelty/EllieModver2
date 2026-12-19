@@ -1,36 +1,45 @@
-Ellie Overhaul (for Girlfriend Mod) - v0.2.0
+Ellie Overhaul for Girlfriend Mod - v0.2.0
 
 INSTALL
-1. Copy  Contents/mods/EllieOverhaul  into  %USERPROFILE%/Zomboid/mods/
-2. Enable "Girlfriend Mod (In the Spirit of Kate)" AND "Ellie Overhaul" (overhaul loads after).
+1. Copy Contents/mods/EllieOverhaul into %USERPROFILE%/Zomboid/mods/.
+2. Enable Girlfriend Mod (In the Spirit of Kate) and Ellie Overhaul. Ellie Overhaul loads after it.
+3. Start a test save first. This project targets Project Zomboid Build 42.
 
-THE F5 WINDOW  (opens by itself a few seconds after a game starts; tick box turns that off)
-  Top:     LLM endpoint text box, Connect button, live status.
-  Rule:    horizontal line.
-  Below:   "Dialogue text": Ellie (shipped) / Original Girlfriend Mod (Emily) / Local LLM (live).
-  F5 can be rebound in Options > Mods > Ellie Overhaul.
+ELLIE / COMPANION RULES
+Ellie is the 14-year-old Part I character. Interactions are strictly platonic.
+Kissing, hugging, lap interactions, massages and shared-bed interactions are disabled.
+The available social activities are friendly greetings, dancing and simple games.
 
-LOCAL LLM (singleplayer)
-  Zomboid's Lua cannot send HTTP POST requests, so a small helper forwards the game's requests:
-  1. Start your llama server, e.g.  llama-server -m your-model.gguf --port 8080
-  2. Run  tools/run_bridge.bat  (or: python tools/ellie_llm_bridge.py). Python 3 only, nothing to install.
-     Keep it open while you play. Custom folder:  --dir "D:/path/to/Zomboid/Lua"
-  3. In the F5 window enter the endpoint (default http://127.0.0.1:8080) and press Connect.
-     Status turns green: "Connected - <model>".
-  4. Choose "Local LLM" and press Apply.
-  Ellie's lines are generated in the background and played when ready. If one isn't ready (or the server is
-  down) the shipped Ellie text plays instead. Menu chats (How are you, Joke, ...) wait up to 20 s for a
-  generated line. Small instruct models (7-8B) work fine. Events with no LLM path: intro, gifts, together
-  scenes, zombie-sighting warnings, barks (always shipped text).
+THE F5 WINDOW
+The dialogue window opens a few seconds after a game starts (turn this off with its checkbox).
+Top: local LLM endpoint, Connect button and live connection status.
+A horizontal rule separates the endpoint from the dialogue source selector.
+Dialogue sources: bundled Ellie dialogue (offline) or local LLM generation.
+F5 can be rebound in Options > Mods > Ellie Overhaul.
+
+LOCAL LLM (SINGLEPLAYER)
+1. Start a local OpenAI-compatible llama server, for example:
+   llama-server -m your-model.gguf --port 8080
+2. Run tools/run_bridge.bat (or: python tools/ellie_llm_bridge.py).
+   Python 3 is required. Leave the bridge running while you play.
+   Optional custom folder: --dir "D:/path/to/Zomboid/Lua"
+3. In the F5 window, enter the server endpoint (default http://127.0.0.1:8080) and press Connect.
+4. Wait for Connected, select Local LLM, then press Apply.
+Generated lines are requested in the background. If the bridge or server is unavailable,
+the bundled Ellie dialogue is used instead. The game and bridge communicate through files
+in Zomboid/Lua; the bridge sends requests to the local server.
 
 WARDROBE
-  Right-click next to Ellie > "Ellie: Wardrobe".
-  Normal mode: pick from clothes and make-up in your inventory/bags and in containers or on the floor within
-    3 tiles of you or Ellie. Chosen items are handed to her and leave their container.
-  Debug mode: every clothing item in the game is offered and nothing is consumed. It turns on when the game runs
-    in debug mode, or by ticking "Wardrobe debug mode" in Options > Mods > Ellie Overhaul.
-  Left: rotating 3D preview. Right: slots, items, texture variant, colour. Apply / Reset / Return my clothes /
-  Hair, skin, name (the original mod's style window).
+Right-click near Ellie and choose Ellie: Wardrobe.
+Normal mode: clothes and make-up from your inventory/bags and containers within 3 tiles
+of you or Ellie. Items are transferred from their source container when successfully equipped.
+Floor items are intentionally excluded because world-item transfer needs separate handling.
+Debug mode: all registered clothing items are listed; the mod creates new instances rather
+than consuming source items. Enable it in Options > Mods > Ellie Overhaul or use game debug mode.
+The window includes a rotating 3D preview, body slots, item list, texture variants and tint options.
+Apply outfits, reset the preview, or return items previously given to Ellie.
 
-TROUBLESHOOTING
-  Console prefix: [EllieOverhaul]. Wardrobe or LLM problems: send me console.txt.
+LIMITATIONS / TESTING
+The mod depends on the original Girlfriend Mod framework and its Build 42 APIs.
+Static code review does not replace an in-game test. Test on a backup save first.
+If something fails, include console.txt and the exact action that caused it.
