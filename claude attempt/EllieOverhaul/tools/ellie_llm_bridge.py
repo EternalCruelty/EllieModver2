@@ -19,7 +19,7 @@ import urllib.request
 from pathlib import Path
 
 CONFIG, STATUS, REQ, RESP = "EllieLLM_config.txt", "EllieLLM_status.txt", "EllieLLM_req.txt", "EllieLLM_resp.txt"
-DEFAULT_ENDPOINT = "http://127.0.0.1:8080"
+DEFAULT_ENDPOINT = "http://localhost:11434"
 
 
 def read_kv(path):
