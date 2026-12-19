@@ -129,7 +129,8 @@ def handle_request(lua_dir, req, cfg):
 
         if req.get("chat") == "1":
             # Same endpoint/model/conversation id reuses the saved conversation.
-            identity = "\n".join((base, model, req.get("conversation", "ellie-main")))
+            model_identity = cfg.get("detected_model", "") if model == "local" else model
+            identity = "\n".join((base, model_identity or model, req.get("conversation", "ellie-main")))
             key = hashlib.sha256(identity.encode("utf-8")).hexdigest()
             history_path = lua_dir / CHAT_HISTORY
             history = load_chat_history(history_path)
