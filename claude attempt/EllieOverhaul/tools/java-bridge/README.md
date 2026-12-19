@@ -65,7 +65,8 @@ transport until this JAR has been built and copied into the mod folder.
 
 ## Validation status
 
-The source and mod metadata are committed, but a final JAR has not yet been
-built because the Project Zomboid Java/Kahlua libraries were not included with
-the uploaded ZombieBuddy JAR. The game has not been launched for an integration
-test. Keep a backup of the save before first testing.
+The supplied ZombieBuddy and Project Zomboid JARs contain the required compile-time
+classes. A final JAR has not yet been built in this environment because it only has
+JDK 21 and no Gradle installation; Java 25 and Gradle 9.1+ are required to compile
+against the Project Zomboid version-69 classes. The game has not been launched for
+an integration test. Keep a backup of the save before first testing.
