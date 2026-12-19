@@ -190,33 +190,7 @@ T.Joke = {
       "E:'Can't talk, I'm dead on my feet.' Wait, that's the zombie's line. Ugh. I'm cutting that one." },
 }
 
-T.Compliment = {
-    { "P:You're really good at this.",
-      "E:Don't. I'll start believing you.",
-      "P:Believe me.",
-      "E:...Okay. Maybe a little." },
-    { "P:I like your laugh.",
-      "E:What? Why would you say that? Now I'm gonna be weird about laughing.",
-      "P:Don't be.",
-      "E:Too late. Thanks, I guess." },
-    { "P:You look great today.",
-      "E:I'm covered in dirt.",
-      "P:Great dirt.",
-      "E:Shut up. ...Thanks." },
-    { "P:I'm glad you're here.",
-      "E:Yeah, well. Me too. Obviously.",
-      "P:Obviously?",
-      "E:Okay, not obviously. Very much. Happy?" },
-    { "P:You're braver than you think.",
-      "E:I'm mostly just stubborn.",
-      "P:That too.",
-      "E:Hey." },
-    { "P:You're smart.",
-      "E:Nah. I'm just fast at figuring out what not to do.",
-      "P:That's still smart.",
-      "E:Fine. I'll take it." },
-}
-
+-- Appearance-compliment dialogue is intentionally omitted for the 14-year-old companion.
 T.Plan = {
     { "P:What's the plan?",
       "E:Loot, don't die, find a bike. Detailed, I know.",
