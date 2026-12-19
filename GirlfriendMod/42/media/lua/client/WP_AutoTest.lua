@@ -1,11 +1,10 @@
--- Otomatik oyun içi test (geliştirici aracı; oyuncuda hiçbir şey yapmaz).
--- Workshop/GirlfriendMod/tools/wp_autotest.ps1 oyunu başlatmadan önce Zomboid/Lua/WP_autotest.txt dosyasını bırakır:
---   save=<kayıt klasörü>  mode=Sandbox  group=all  filter=<test adında geçen yazı, boş olabilir>  quit=1
---   speed=<2/3/4, boşsa testlerin varsayılanı 40x>
--- Ana menü: dosya varsa bir kez okunur ve boşaltılır (oyun sonra elle açılınca yeniden tetiklenmesin), kayıt yüklenir.
--- Oyunda: Emily doğunca WP testleri (WP_Tests) koşar; bitince sonuç Zomboid/Lua/WP_test_results.txt'de, durum
---   Zomboid/Lua/WP_autotest_status.txt'de (state=loading / ingame / running / done / failed). quit=1 ise oyun kapanır.
--- Ana menüyle oyun arasında Lua yeniden yüklenebildiği için ayarlar durum dosyasında taşınır.
+-- Otomatik oyun içi test (yalnız geliştirici aracı; normal companion davranışına gerekmez).
+-- Build 42.23: getFileReader/getFileWriter dosyaları modun ModStorage alanına yönlendirir.
+-- Bu nedenle eski masaüstü test çalıştırıcılarının Zomboid/Lua kök klasörüne yazması artık yeterli değildir;
+-- harici bir çalıştırıcı, GirlfriendMod mod deposunu kullanacak şekilde ayrıca güncellenmelidir.
+-- Kontrol dosyası: WP_autotest.txt; durum dosyası: WP_autotest_status.txt;
+-- sonuç dosyası: WP_test_results.txt. Bu dosyalar modun kendi depolama alanındadır.
+-- Oyunda Emily doğunca WP_Tests koşar; quit=1 ise test tamamlandığında oyun kapanır.
 require "WP_Companion"
 require "WP_Tests"
 
