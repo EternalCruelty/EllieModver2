@@ -138,18 +138,8 @@ function W.collectNearby(player)
                     if cont then scanContainer(out, player, cont, "nearby " .. tostring(cont:getType()), 0) end
                 end
             end
-            local wobs = sq:getWorldObjects()
-            for i = 0, wobs:size() - 1 do
-                local wo = wobs:get(i)
-                local item = wo:getItem()
-                local clothing = false
-                pcall(function() clothing = item:IsClothing() end)
-                local key = clothing and slotKey(item)
-                if key then
-                    table.insert(out, { item = item, world = wo, fullType = item:getFullType(),
-                        name = item:getDisplayName(), key = key, tex = item:getTex(), source = "on the floor" })
-                end
-            end
+            -- Floor items are deliberately excluded: transferring an IsoWorldInventoryObject
+            -- requires a separate ownership transaction. Inventory and nearby containers are safe sources.
         end)
         if not ok then print("[EllieOverhaul] wardrobe scan error: " .. tostring(err)) end
     end
@@ -237,32 +227,15 @@ local function paint(item, entry)
     end)
 end
 
--- Take the chosen item out of wherever it was and into the player's inventory (a new item in debug mode).
+-- Return a real source item without detaching it. Gear.giveClothing owns the transfer:
+-- it records the outfit entry first, then removes the item from its current container.
+-- Debug entries are materialized as fresh instances and never consume a source item.
 local function materialize(player, slot)
     local cand = slot.cand
-    local item
-    if cand.item then
-        item = cand.item
-        if cand.world then
-            pcall(function()
-                local sq = cand.world:getSquare()
-                if sq then sq:transmitRemoveItemFromSquare(cand.world) end
-                cand.world:removeFromWorld()
-                cand.world:removeFromSquare()
-            end)
-        else
-            local cont = item:getContainer()
-            if cont and cont ~= player:getInventory() then
-                cont:Remove(item)
-                pcall(function() cont:setDrawDirty(true) end)
-            end
-        end
-    else
-        item = instanceItem(cand.fullType)
-    end
+    local item = cand.item
+    if not item then item = instanceItem(cand.fullType) end
     if not item then return nil end
     paint(item, slot.entry)
-    if item:getContainer() ~= player:getInventory() then player:getInventory():AddItem(item) end
     return item
 end
 
@@ -500,12 +473,32 @@ end
 
 function Win:onApply()
     local player = self.player
+    local state = GF.state(player)
+    if not state or state.dead or not GF.npc or GF.npc:isDead() then
+        self:close()
+        return
+    end
     local given, failed = 0, 0
     for _, slot in pairs(self.slots) do
         if slot.cand then
             local item = materialize(player, slot)
-            local ok = item and pcall(GF.gear.giveClothing, player, item)
-            if ok then given = given + 1 else failed = failed + 1 end
+            if not item then
+                failed = failed + 1
+            else
+                local before = #state.outfit
+                local ok = pcall(GF.gear.giveClothing, player, item)
+                local equipped = false
+                if ok then
+                    for i = before + 1, #(state.outfit or {}) do
+                        local e = state.outfit[i]
+                        if e and e.type == item:getFullType() and e.given then
+                            equipped = true
+                            break
+                        end
+                    end
+                end
+                if equipped then given = given + 1 else failed = failed + 1 end
+            end
         end
     end
     print("[EllieOverhaul] wardrobe applied: " .. given .. " given, " .. failed .. " failed")
