@@ -157,19 +157,18 @@ function W.collectAll()
     local all = getScriptManager():getAllItems()
     for i = 0, all:size() - 1 do
         local s = all:get(i)
-        local isClothing = false
-        pcall(function() isClothing = s:getTypeString() == "Clothing" end)
-        if not isClothing then
-            pcall(function() isClothing = string.find(tostring(s:getType()), "Clothing", 1, true) ~= nil end)
-        end
+        -- Build 42 script Items expose ItemType and BodyLocation directly.
+        -- getTypeString()/getType() are not Item-script APIs and caused the old
+        -- collector to call nil while the debug wardrobe was being populated.
+        local itemType = s:getItemType()
+        local isClothing = itemType == ItemType.CLOTHING or itemType == ItemType.ALARM_CLOCK_CLOTHING
         if isClothing then
             local key = slotKey(s)
-            local obsolete = false
-            pcall(function() obsolete = s:getObsolete() end)
+            local obsolete = s:getObsolete()
             if key and not obsolete then
-                local name = tostring(s:getDisplayName())
+                local name = tostring(s:getDisplayName() or s:getFullName())
                 table.insert(out, { fullType = s:getFullName(), name = name, key = key,
-                    tex = s:getNormalTexture(), source = "debug" })
+                    source = "debug" })
             end
         end
     end
@@ -554,12 +553,31 @@ function Win:new(player)
 end
 
 function W.open(player)
+    if not player then return end
     if W.window then W.window:close() end
     local win = Win:new(player)
     win:initialise()
     win:addToUIManager()
     W.window = win
 end
+
+function W.toggle(player)
+    if W.window then
+        W.window:close()
+        return
+    end
+    W.open(player)
+end
+
+-- F6 opens the regular wardrobe. Debug mode only changes the available clothing list;
+-- it does not change the hotkey or the normal wardrobe entry point.
+Events.OnKeyPressed.Add(function(key)
+    if key ~= EO.wardrobeKey() then return end
+    local player = getPlayer()
+    local npc = GF.npc
+    if not player or player:isDead() or not npc or npc:isDead() then return end
+    W.toggle(player)
+end)
 
 -- ---------------------------------------------------------------- context menu next to Ellie
 
