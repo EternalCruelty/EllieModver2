@@ -43,3 +43,12 @@ LIMITATIONS / TESTING
 The mod depends on the original Girlfriend Mod framework and its Build 42 APIs.
 Static code review does not replace an in-game test. Test on a backup save first.
 If something fails, include console.txt and the exact action that caused it.
+
+
+LLM CHAT
+- Press T to open the singleplayer Ellie chat window. Press Return to send a message.
+- The chat key can be changed in Options > Mods > Ellie Overhaul.
+- Chat history is stored locally in Zomboid/Lua/EllieLLM_chat_history.json.
+- History is reused only for the same normalized LLM endpoint, model, and Ellie conversation.
+- The bridge keeps the personality instruction with the saved conversation and retains the most recent 20 exchanges.
+- OpenAI-compatible chat-completions APIs are stateless, so the bridge must include saved conversation context with each request. The system instruction is stored once in the history, not duplicated as a new message each turn.
