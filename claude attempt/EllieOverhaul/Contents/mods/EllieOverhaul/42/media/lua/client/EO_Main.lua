@@ -2,7 +2,6 @@
 -- Loads after GirlfriendMod and swaps in Ellie's name, look and dialogue without touching the original files.
 -- Dialogue sources (switch in the F5 window, EO_Window.lua):
 --   ellie    = the dialogue shipped with this mod (default)
---   original = the Girlfriend Mod's own Emily text, untouched
 --   llm      = live lines from a local llama server (EO_LLM.lua), falling back to the shipped Ellie text
 -- Any text key not covered by the shipped Ellie set falls back to the original mod, with "Emily" turned into "Ellie".
 require "WP_Companion"
@@ -28,8 +27,6 @@ EO.mode = "ellie"
 EO.Packs = {
     { id = "ellie", label = "Ellie - dialogue shipped with this mod",
       desc = "Ellie's rewritten dialogue: sarcastic, guarded, soft underneath. Works offline." },
-    { id = "original", label = "Original Girlfriend Mod (Emily)",
-      desc = "The Girlfriend Mod's own dialogue and the name Emily, exactly as the original author wrote it." },
     { id = "llm", label = "Local LLM - live generation",
       desc = "Ellie's lines are written on the fly by your local llama server. Needs the bridge running and a successful Connect above. Until a line is ready, the shipped Ellie dialogue is used." },
 }
@@ -71,11 +68,12 @@ for kind, lines in pairs(EO.Arc) do
 end
 for n, text in ipairs(EO.GiftQuick) do EO.text["IGUI_WP_GF_GiftQuick_" .. n] = text end
 
--- Point the Girlfriend Mod at Ellie's tables (ellie, llm) or put the original ones back (original).
+-- Always point the companion framework at Ellie's rewritten dialogue tables.
 function EO.applySource(id)
-    if id ~= "ellie" and id ~= "original" and id ~= "llm" then id = "ellie" end
+    -- Keep the original mod as the companion framework, never as a dialogue source.
+    if id ~= "ellie" and id ~= "llm" then id = "ellie" end
     EO.mode = id
-    local ellie = id ~= "original"
+    local ellie = true
     for ctx in pairs(EO.Talk) do
         WP.GFTalkData[ctx] = ellie and EO.ellieTalk[ctx] or EO.orig.talk[ctx]
     end
@@ -101,7 +99,7 @@ end
 
 EO.applySource("ellie")
 
--- Text lookup: Ellie's lines first (female mode only), original text otherwise.
+-- Text lookup: use Ellie-specific lines first; retain compatibility fallback for untranslated engine keys.
 local originalText = GF.text
 function GF.text(key, ...)
     local t = EO.text[key]
