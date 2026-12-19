@@ -3,7 +3,7 @@
 -- Dialogue sources (switch in the F5 window, EO_Window.lua):
 --   ellie    = the dialogue shipped with this mod (default)
 --   llm      = live lines from a local llama server (EO_LLM.lua), falling back to the shipped Ellie text
--- Any text key not covered by the shipped Ellie set falls back to the original mod, with "Emily" turned into "Ellie".
+-- Untranslated engine keys retain framework fallback text, with the legacy name normalized.
 require "WP_Companion"
 require "WP_CompanionLook"
 require "WP_CompanionTalkData"
@@ -103,14 +103,18 @@ EO.applySource("ellie")
 local originalText = GF.text
 function GF.text(key, ...)
     local t = EO.text[key]
-    if t and EO.mode ~= "original" and not Look.choice().male then
+    if t then
         local arg = ...
         if arg ~= nil then
             t = (string.gsub(t, "%%1", (string.gsub(tostring(arg), "%%", "%%%%"))))
         end
         return t
     end
-    return originalText(key, ...)
+    local fallback = originalText(key, ...)
+    if type(fallback) == "string" then
+        fallback = string.gsub(fallback, "[Ee]mily", "Ellie")
+    end
+    return fallback
 end
 
 -- ---------------------------------------------------------------- name
@@ -118,9 +122,8 @@ end
 local originalResolve = Look.resolve
 function Look.resolve(v)
     local out = originalResolve(v)
-    if EO.mode ~= "original" and not out.male and (out.name == nil or out.name == "Emily") then
-        out.name = "Ellie"
-    end
+    -- The companion identity is always Ellie, even when the player customizes her appearance.
+    out.name = "Ellie"
     return out
 end
 
@@ -146,7 +149,6 @@ local function preset()
 end
 
 local function applyPreset(player)
-    if EO.mode == "original" then return false end
     local state = GF.state(player)
     if not state or state.dead then return false end
     if state.ellieDone then return true end
