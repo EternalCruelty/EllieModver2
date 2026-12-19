@@ -23,7 +23,7 @@ LLM.windowOpen = false
 
 local FILE_CONFIG, FILE_STATUS = "EllieLLM_config.txt", "EllieLLM_status.txt"
 local FILE_REQ, FILE_RESP = "EllieLLM_req.txt", "EllieLLM_resp.txt"
-local REQUEST_TIMEOUT_MS = 90000
+local REQUEST_TIMEOUT_MS = 300000
 local BRIDGE_STALE_MS = 8000
 local CONNECT_TIMEOUT_MS = 10000
 local PREFETCH_MS = 30000
@@ -215,6 +215,7 @@ local function pollResponse(now)
     elseif now - inflight.sentAt > REQUEST_TIMEOUT_MS then
         local job = inflight
         inflight = nil
+        print("[EllieOverhaul] LLM request " .. tostring(job.id) .. " timed out after " .. tostring(REQUEST_TIMEOUT_MS / 1000) .. " seconds")
         finish(job, nil, "timeout")
     end
     if not inflight and #queue > 0 then sendNow(table.remove(queue, 1)) end
