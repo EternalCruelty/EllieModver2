@@ -102,12 +102,12 @@ function Win:createChildren()
     self.combo = ISComboBox:new(PAD, y, innerW, ROW, self, Win.onCombo)
     self.combo:initialise()
     self:addChild(self.combo)
-    local selected = 1
-    for i, pack in ipairs(EO.Packs) do
+    -- Always open on the bundled dialogue first. The player can connect the bridge
+    -- whenever it is ready, then explicitly switch to Local LLM and Apply.
+    for _, pack in ipairs(EO.Packs) do
         self.combo:addOption(pack.label)
-        if pack.id == EO.mode then selected = i end
     end
-    self.combo.selected = selected
+    self.combo.selected = 1
     y = y + ROW + 6
     self.descY = y
     self.descLines = FH * 4 + 4
