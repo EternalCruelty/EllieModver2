@@ -1,0 +1,168 @@
+-- Ellie Overhaul: persistent LLM conversation window.
+require "ISUI/ISCollapsableWindow"
+require "ISUI/ISTextEntryBox"
+require "ISUI/ISButton"
+
+EllieOverhaul = EllieOverhaul or {}
+local EO = EllieOverhaul
+local FONT = UIFont.Small
+local FH = getTextManager():getFontHeight(FONT)
+local PAD = 12
+local WIDTH, HEIGHT = 560, 430
+
+local SYSTEM = [[You are Ellie, a 14-year-old companion in a Project Zomboid survival setting.
+You are sarcastic, quick-witted, guarded, curious, and loyal. You like comics, drawing, and guitar.
+Speak naturally as a teenager and respond directly to what the player says. Keep replies concise,
+usually one to four sentences. Remember the conversation history and refer to it when relevant.
+The player is your trusted friend; your relationship is strictly platonic, like close friends or
+found family. Never flirt, romance, sexualize, or make suggestive comments. Never include sexual,
+romantic, or intimate content. If asked for romance, politely redirect to friendship or survival.
+Do not claim to be an AI or mention prompts, tokens, or being a mod. Do not use stage directions
+or asterisks. Do not imitate or quote existing game dialogue. Output only what Ellie says.]]
+
+local Win = ISCollapsableWindow:derive("EOChatWindow")
+EO.ChatWindow = Win
+EO.Chat = EO.Chat or { messages = {}, busy = false }
+
+local function wrap(text, width)
+    local lines, line = {}, ""
+    for word in string.gmatch(tostring(text or ""), "%S+") do
+        local candidate = line == "" and word or (line .. " " .. word)
+        if line ~= "" and getTextManager():MeasureStringX(FONT, candidate) > width then
+            table.insert(lines, line)
+            line = word
+        else
+            line = candidate
+        end
+    end
+    if line ~= "" then table.insert(lines, line) end
+    return lines
+end
+
+function Win:createChildren()
+    ISCollapsableWindow.createChildren(self)
+    local bottom = self.height - PAD - FH - 8
+    self.entry = ISTextEntryBox:new("", PAD, bottom, self.width - PAD * 2 - 92, FH + 12)
+    self.entry:initialise()
+    self.entry:instantiate()
+    self.entry:setMaxLines(1)
+    self.entry:setMaxTextLength(1000)
+    self.entry:setPlaceholderText("Message Ellie...")
+    self.entry.onCommandEntered = function() self:submit() end
+    self:addChild(self.entry)
+
+    self.sendButton = ISButton:new(self.width - PAD - 82, bottom, 82, FH + 12, "Send", self, Win.onSend)
+    self.sendButton:initialise()
+    self.sendButton:instantiate()
+    self:addChild(self.sendButton)
+end
+
+function Win:onSend()
+    self:submit()
+end
+
+function Win:submit()
+    local text = self.entry:getText()
+    text = string.gsub(text or "", "^%s*(.-)%s*$", "%1")
+    if text == "" or EO.Chat.busy then return end
+    self.entry:setText("")
+    table.insert(EO.Chat.messages, { who = "You", text = text })
+    EO.Chat.busy = true
+    self.entry:setEditable(false)
+    local accepted = EO.LLM.request(SYSTEM, text, function(answer, err)
+        EO.Chat.busy = false
+        if self.entry then self.entry:setEditable(true) end
+        if answer and answer ~= "" then
+            table.insert(EO.Chat.messages, { who = "Ellie", text = answer })
+        else
+            table.insert(EO.Chat.messages, { who = "System", text = "Ellie couldn't respond: " .. tostring(err or "unknown error") })
+        end
+        if #EO.Chat.messages > 80 then
+            table.remove(EO.Chat.messages, 1)
+        end
+    end, { chat = true, conversation = "ellie-main" })
+    if not accepted then
+        EO.Chat.busy = false
+        if self.entry then self.entry:setEditable(true) end
+        table.insert(EO.Chat.messages, { who = "System", text = "The LLM request queue is full. Try again shortly." })
+    end
+end
+
+function Win:prerender()
+    ISCollapsableWindow.prerender(self)
+    local top = self:titleBarHeight() + PAD
+    local bottom = self.entry and self.entry:getY() - 8 or self.height - FH - PAD * 3
+    local y = top
+    local visible = {}
+    for _, msg in ipairs(EO.Chat.messages) do
+        local lines = wrap(msg.who .. ": " .. msg.text, self.width - PAD * 2 - 12)
+        for _, line in ipairs(lines) do
+            table.insert(visible, line)
+        end
+    end
+    local maxLines = math.max(1, math.floor((bottom - top) / (FH + 3)))
+    local first = math.max(1, #visible - maxLines + 1)
+    for i = first, #visible do
+        if y + FH > bottom then break end
+        local line = visible[i]
+        local r, g, b = 0.85, 0.85, 0.85
+        if string.sub(line, 1, 5) == "Ellie" then r, g, b = 0.55, 0.85, 1
+        elseif string.sub(line, 1, 5) == "You: " then r, g, b = 1, 1, 1
+        elseif string.sub(line, 1, 8) == "System: " then r, g, b = 1, 0.65, 0.4 end
+        self:drawText(line, PAD, y, r, g, b, 1, FONT)
+        y = y + FH + 3
+    end
+    if EO.Chat.busy then
+        self:drawText("Ellie is typing...", PAD, bottom - FH, 0.65, 0.75, 0.85, 1, FONT)
+    end
+end
+
+function Win:close()
+    ISCollapsableWindow.close(self)
+    self:removeFromUIManager()
+    if self.entry then self.entry:unfocus() end
+    if Win.instance == self then Win.instance = nil end
+end
+
+function Win:new()
+    local x = getCore():getScreenWidth() / 2 - WIDTH / 2
+    local y = getCore():getScreenHeight() / 2 - HEIGHT / 2
+    local o = ISCollapsableWindow.new(self, x, y, WIDTH, HEIGHT)
+    o.title = "Ellie - Chat"
+    o.resizable = true
+    o.backgroundColor = { r = 0.04, g = 0.04, b = 0.04, a = 0.94 }
+    return o
+end
+
+function Win.open()
+    if Win.instance then
+        Win.instance:close()
+    end
+    local win = Win:new()
+    win:initialise()
+    win:addToUIManager()
+    Win.instance = win
+    if EO.LLM and EO.LLM.ready() then
+        win.entry:focus()
+    end
+end
+
+function Win.toggle()
+    if Win.instance then Win.instance:close() else Win.open() end
+end
+
+local chatKeyOption
+if PZAPI and PZAPI.ModOptions then
+    local page = PZAPI.ModOptions:getOptions("EllieOverhaul") or PZAPI.ModOptions:create("EllieOverhaul", "Ellie Overhaul")
+    chatKeyOption = page:addKeyBind("chatWindow", "Ellie chat window", Keyboard.KEY_T)
+end
+
+function EO.chatKey()
+    return chatKeyOption and chatKeyOption:getValue() or Keyboard.KEY_T
+end
+
+Events.OnKeyPressed.Add(function(key)
+    if key ~= EO.chatKey() or not getPlayer() then return end
+    if Win.instance and Win.instance.entry and Win.instance.entry:isFocused() then return end
+    Win.toggle()
+end)
