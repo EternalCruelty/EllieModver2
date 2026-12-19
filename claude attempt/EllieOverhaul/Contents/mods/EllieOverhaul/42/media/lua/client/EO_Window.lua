@@ -110,8 +110,8 @@ function Win:createChildren()
     self.startTick = ISTickBox:new(PAD, y, innerW, ROW, "", self, Win.onTick)
     self.startTick:initialise()
     self.startTick:instantiate()
-    self.startTick.selected[1] = LLM.cfg.showAtStart == "1"
     self.startTick:addOption("Show this window when a game starts")
+    self.startTick.selected[1] = LLM.cfg.showAtStart == "1"
     self:addChild(self.startTick)
     y = y + ROW + 10
 
