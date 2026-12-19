@@ -290,13 +290,16 @@ local UNSAFE_PHRASES = {
     "go on a date", "dating you", "date me", "kiss", "make out", "cuddle",
     "sexy", "seductive", "turn you on", "bed with me", "sleep together",
     "your body", "hot for you", "you're hot", "you are hot", "beautiful girl",
-    "gorgeous", "sweetheart", "babe", "baby", "hug", "lap", "massage",
+    "gorgeous", "sweetheart", "babe", "baby", "massage",
     "snuggle", "cuddle", "adore you", "my love", "darling", "romantic",
 }
 local function isSafeLine(body)
     local lower = string.lower(body or "")
     for _, phrase in ipairs(UNSAFE_PHRASES) do
         if string.find(lower, phrase, 1, true) then return false end
+    end
+    if string.find(lower, "%f[%a]hug%f[%A]") or string.find(lower, "%f[%a]lap%f[%A]") then
+        return false
     end
     return true
 end
