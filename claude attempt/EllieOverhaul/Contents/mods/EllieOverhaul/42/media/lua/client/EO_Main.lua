@@ -155,8 +155,7 @@ local function applyPreset(player)
     if not state or state.dead then return false end
     if state.ellieDone then return true end
     local sb = SandboxVars and SandboxVars.GirlfriendMod or {}
-    local untouched = tonumber(sb.Gender or 1) ~= 2
-        and (sb.Name == nil or sb.Name == "" or sb.Name == "Emily")
+    local untouched = sb.Name == nil or sb.Name == "" or sb.Name == "Emily"
     if state.custom == nil and untouched then
         state.custom = preset()
         GF.restyle(player)
