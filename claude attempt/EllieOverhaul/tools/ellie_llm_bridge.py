@@ -124,6 +124,10 @@ def handle_request(lua_dir, req, cfg):
     try:
         base = normalize(cfg.get("endpoint"))
         model = cfg.get("model", "local") or "local"
+        # "local" is the UI's auto-detect sentinel, not usually a real API model id.
+        # Use the id reported by /v1/models when auto-detect is selected.
+        request_model = cfg.get("detected_model", "") if model == "local" else model
+        request_model = request_model or model
         max_tokens = int(float(req.get("max_tokens", "220")))
         temperature = float(req.get("temperature", "0.9"))
 
@@ -138,7 +142,7 @@ def handle_request(lua_dir, req, cfg):
             if not isinstance(messages, list) or not messages or messages[0].get("role") != "system":
                 messages = [{"role": "system", "content": unescape(req.get("system", ""))}]
             candidate = list(messages) + [{"role": "user", "content": unescape(req.get("user", ""))}]
-            answer = chat(base, model, candidate, max_tokens, temperature).strip()
+            answer = chat(base, request_model, candidate, max_tokens, temperature).strip()
             candidate.append({"role": "assistant", "content": answer})
             # Preserve the system instruction and cap the stored conversation at 20 recent pairs.
             if len(candidate) > MAX_CHAT_MESSAGES:
@@ -150,7 +154,7 @@ def handle_request(lua_dir, req, cfg):
             text_value = chat(base, model, [
                 {"role": "system", "content": unescape(req.get("system", ""))},
                 {"role": "user", "content": unescape(req.get("user", ""))},
-            ], max_tokens, temperature)
+            ], request_model, max_tokens, temperature)
         out = "id=%s\nok=1\ntext=%s\nend=1\n" % (rid, escape(text_value.strip()))
     except Exception as e:  # report every failure back to the game
         out = "id=%s\nok=0\nerror=%s\nend=1\n" % (rid, escape(str(e))[:200])
