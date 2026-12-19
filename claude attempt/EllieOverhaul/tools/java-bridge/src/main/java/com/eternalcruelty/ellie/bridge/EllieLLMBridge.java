@@ -48,6 +48,8 @@ public final class EllieLLMBridge {
     public static boolean submit(String id, String endpoint, String model, String system,
                                  String user, String maxTokens, boolean chat, String conversation) {
         if (blank(id) || blank(endpoint) || blank(model)) return false;
+        // Preserve the previous bridge's 'local' auto-select behavior for the model installed by this setup.
+        if ("local".equalsIgnoreCase(model)) model = "hf.co/2Beyes/Aurum-4B-Uncensored-GGUF:Q4_K_M";
         int tokenLimit;
         try {
             tokenLimit = Math.max(32, Math.min(4096, Integer.parseInt(maxTokens)));
