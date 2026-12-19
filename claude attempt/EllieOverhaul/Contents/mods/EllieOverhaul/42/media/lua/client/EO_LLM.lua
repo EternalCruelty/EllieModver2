@@ -290,7 +290,8 @@ local UNSAFE_PHRASES = {
     "go on a date", "dating you", "date me", "kiss", "make out", "cuddle",
     "sexy", "seductive", "turn you on", "bed with me", "sleep together",
     "your body", "hot for you", "you're hot", "you are hot", "beautiful girl",
-    "gorgeous", "sweetheart", "babe", "baby",
+    "gorgeous", "sweetheart", "babe", "baby", "hug", "lap", "massage",
+    "snuggle", "cuddle", "adore you", "my love", "darling", "romantic",
 }
 local function isSafeLine(body)
     local lower = string.lower(body or "")
