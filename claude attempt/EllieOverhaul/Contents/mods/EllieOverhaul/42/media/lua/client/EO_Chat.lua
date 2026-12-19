@@ -47,6 +47,8 @@ function Win:createChildren()
     ISCollapsableWindow.createChildren(self)
     local bottom = self.height - PAD - FH - 8
     self.entry = ISTextEntryBox:new("", PAD, bottom, self.width - PAD * 2 - 92, FH + 12)
+    self.entry:setAnchorRight(true)
+    self.entry:setAnchorBottom(true)
     self.entry:initialise()
     self.entry:instantiate()
     self.entry:setMaxLines(1)
@@ -56,6 +58,8 @@ function Win:createChildren()
     self:addChild(self.entry)
 
     self.sendButton = ISButton:new(self.width - PAD - 82, bottom, 82, FH + 12, "Send", self, Win.onSend)
+    self.sendButton:setAnchorRight(true)
+    self.sendButton:setAnchorBottom(true)
     self.sendButton:initialise()
     self.sendButton:instantiate()
     self:addChild(self.sendButton)
@@ -78,6 +82,14 @@ function Win:submit()
         if self.entry then self.entry:setEditable(true) end
         if answer and answer ~= "" then
             table.insert(EO.Chat.messages, { who = "Ellie", text = answer })
+            -- Reuse Girlfriend Mod's speech-bubble helper so Ellie speaks above her head.
+            local wp = GirlfriendMod
+            local npc = wp and wp.GF and wp.GF.npc
+            if npc and wp.npcSay then
+                wp.npcSay(npc, answer)
+            else
+                print("[EllieOverhaul] Chat reply received, but Ellie NPC is unavailable for overhead speech")
+            end
         else
             table.insert(EO.Chat.messages, { who = "System", text = "Ellie couldn't respond: " .. tostring(err or "unknown error") })
         end
@@ -94,6 +106,15 @@ end
 
 function Win:prerender()
     ISCollapsableWindow.prerender(self)
+    -- Keep the input row aligned to the current window size while resizing.
+    if self.entry and self.sendButton then
+        local bottomY = self.height - PAD - FH - 8
+        self.entry:setX(PAD)
+        self.entry:setY(bottomY)
+        self.entry:setWidth(math.max(120, self.width - PAD * 2 - 92))
+        self.sendButton:setX(self.width - PAD - 82)
+        self.sendButton:setY(bottomY)
+    end
     local top = self:titleBarHeight() + PAD
     local bottom = self.entry and self.entry:getY() - 8 or self.height - FH - PAD * 3
     local y = top
