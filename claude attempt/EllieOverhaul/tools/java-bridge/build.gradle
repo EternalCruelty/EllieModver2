@@ -1,0 +1,43 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.eternalcruelty.ellie'
+version = '1.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // ZombieBuddy and Project Zomboid provide these classes at runtime.
+    // Set -PzombieBuddyJar and -PpzJavaDir when building locally.
+    if (providers.gradleProperty('zombieBuddyJar').isPresent()) {
+        compileOnly files(providers.gradleProperty('zombieBuddyJar').get())
+    } else {
+        compileOnly files('libs/ZombieBuddy.jar')
+    }
+
+    if (providers.gradleProperty('pzJavaDir').isPresent()) {
+        compileOnly fileTree(providers.gradleProperty('pzJavaDir').get()) { include '*.jar' }
+        compileOnly files(providers.gradleProperty('pzJavaDir').get())
+    } else {
+        compileOnly fileTree('libs/pz') { include '*.jar' }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+jar {
+    archiveBaseName = 'EllieOverhaul'
+    archiveVersion = ''
+}
