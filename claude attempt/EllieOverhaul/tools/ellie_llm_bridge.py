@@ -105,6 +105,9 @@ def chat(base, model, messages, max_tokens, temperature):
         "messages": messages,
         "max_tokens": max_tokens,
         "temperature": temperature,
+        # Ollama's OpenAI-compatible endpoint uses this field to disable
+        # reasoning for thinking-capable models such as Qwen3.5.
+        "reasoning_effort": "none",
         "stream": False,
     }
     j = json.loads(http("POST", base + "/v1/chat/completions", payload, timeout=300))
@@ -161,6 +164,7 @@ def handle_request(lua_dir, req, cfg):
             ], max_tokens, temperature)
         out = "id=%s\nok=1\ntext=%s\nend=1\n" % (rid, escape(text_value.strip()))
     except Exception as e:  # report every failure back to the game
+        print("[%s] Request %s failed: %s" % (time.strftime("%H:%M:%S"), rid, e), flush=True)
         out = "id=%s\nok=0\nerror=%s\nend=1\n" % (rid, escape(str(e))[:200])
     write_atomic(lua_dir / RESP, out)
     if out.startswith("id=%s\nok=1" % rid):
