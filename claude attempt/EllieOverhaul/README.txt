@@ -15,7 +15,7 @@ LOCAL LLM (singleplayer)
   1. Start your llama server, e.g.  llama-server -m your-model.gguf --port 8080
   2. Run  tools/run_bridge.bat  (or: python tools/ellie_llm_bridge.py). Python 3 only, nothing to install.
      Keep it open while you play. Custom folder:  --dir "D:/path/to/Zomboid/Lua"
-  3. In the F5 window enter the endpoint (default http://127.0.0.1:8080) and press Connect.
+  3. In the F5 window enter the endpoint (default http://localhost:11434) and press Connect.
      Status turns green: "Connected - <model>".
   4. Choose "Local LLM" and press Apply.
   Ellie's lines are generated in the background and played when ready. If one isn't ready (or the server is
