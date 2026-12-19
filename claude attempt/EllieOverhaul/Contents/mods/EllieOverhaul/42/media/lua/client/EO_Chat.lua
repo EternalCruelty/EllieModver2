@@ -82,13 +82,12 @@ function Win:submit()
         if self.entry then self.entry:setEditable(true) end
         if answer and answer ~= "" then
             table.insert(EO.Chat.messages, { who = "Ellie", text = answer })
-            -- Reuse Girlfriend Mod's speech-bubble helper so Ellie speaks above her head.
-            local wp = GirlfriendMod
-            local npc = wp and wp.GF and wp.GF.npc
-            if npc and wp.npcSay then
-                wp.npcSay(npc, answer)
+            -- Queue the reply through Girlfriend Mod's normal dialogue system.
+            -- Its dialogue tick displays the line above Ellie via WP.npcSay.
+            if EO.LLM and EO.LLM.sayChat then
+                EO.LLM.sayChat(answer)
             else
-                print("[EllieOverhaul] Chat reply received, but Ellie NPC is unavailable for overhead speech")
+                print("[EllieOverhaul] Chat reply received, but overhead dialogue integration is unavailable")
             end
         else
             table.insert(EO.Chat.messages, { who = "System", text = "Ellie couldn't respond: " .. tostring(err or "unknown error") })
