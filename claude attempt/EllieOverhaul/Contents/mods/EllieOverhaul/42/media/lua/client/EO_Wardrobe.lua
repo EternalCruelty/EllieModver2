@@ -2,8 +2,8 @@
 -- A window modelled on the new-game character creation clothing screen: a rotating 3D preview of Ellie on the left,
 -- body slots and the items you can put in each slot on the right, plus texture variant and colour pickers.
 -- Make-up items are ordinary clothing slots and appear in the same list.
---   normal mode: items come from your inventory (including bags) and from containers and floor items within
---                3 tiles of you or Ellie. Chosen items are handed to Ellie and leave their container.
+--   normal mode: items come from your inventory (including bags) and containers within 3 tiles
+--                of you or Ellie. Chosen items are handed to Ellie and leave their source container.
 --                Floor items are intentionally excluded until world-item transfer can be made transactional.
 --   debug mode:  every clothing item in the game is offered; new instances are created and nothing is consumed.
 -- Debug mode is on when the game itself runs in debug, or when ticked in Options > Mods > Ellie Overhaul.
