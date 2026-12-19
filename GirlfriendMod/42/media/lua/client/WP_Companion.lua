@@ -25,35 +25,36 @@ local WP = GirlfriendMod -- modun kendi namespace'i; global WP başka modlarla �
 WP.GF = WP.GF or {}
 local GF = WP.GF
 
-local OUTFIT = "DressNormal"
-local LOOK_VERSION = 2
-local SKIN = "FemaleBody01"
-local DEFAULT_WEAPON = "Base.Hammer"
-local SEAT_RADIUS = 6
-local UNEQUIP_MS = 4000
-local CLOSE_RADIUS = 2.0
-local RETREAT_AT = { [0] = 2, [1] = 3, [2] = 4 }
-local OVERRUN_COUNT = 6
-local BOW_RANGE = 10
-local BOW_MIN = 2.5
-local ARROW = "WP.Arrow"
+local CFG = {}
+CFG.OUTFIT = "DressNormal"
+CFG.LOOK_VERSION = 2
+CFG.SKIN = "FemaleBody01"
+CFG.DEFAULT_WEAPON = "Base.Hammer"
+CFG.SEAT_RADIUS = 6
+CFG.UNEQUIP_MS = 4000
+CFG.CLOSE_RADIUS = 2.0
+CFG.RETREAT_AT = { [0] = 2, [1] = 3, [2] = 4 }
+CFG.OVERRUN_COUNT = 6
+CFG.BOW_RANGE = 10
+CFG.BOW_MIN = 2.5
+CFG.ARROW = "WP.Arrow"
 -- Yay türü -> atışlar arası ms.
-local BOWS = { ["WP.PrimitiveBow"] = 2600, ["WP.RepeaterCrossbow"] = 1800, ["WP.HeavyRepeaterCrossbow"] = 1400 }
-local MAX_HEALTH = 4.0
+CFG.BOWS = { ["WP.PrimitiveBow"] = 2600, ["WP.RepeaterCrossbow"] = 1800, ["WP.HeavyRepeaterCrossbow"] = 1400 }
+CFG.MAX_HEALTH = 4.0
 -- Canı biterse ölmez: evi varsa eve dönüp dinlenir, yoksa olduğu yerde oturup dinlenir (oyun saati).
-local REST_HOURS_HOME, REST_HOURS_FIELD = 3, 0.5
-local TICK_MS = 300
-local FIND_MS = 2000
+CFG.REST_HOURS_HOME, CFG.REST_HOURS_FIELD = 3, 0.5
+CFG.TICK_MS = 300
+CFG.FIND_MS = 2000
 
-local FOLLOW_DIST = 2.2
-local RUN_DIST = 4.5
-local TELEPORT_DIST = 25
-local FLEE_COUNT = 3
-local DANGER_RADIUS = 6
-local ATTACK_RANGE = 1.1
-local ATTACK_MS = 1600
-local NOTICE_RADIUS = 7
-local ZOMBIE_HIT_MS = 1500
+CFG.FOLLOW_DIST = 2.2
+CFG.RUN_DIST = 4.5
+CFG.TELEPORT_DIST = 25
+CFG.FLEE_COUNT = 3
+CFG.DANGER_RADIUS = 6
+CFG.ATTACK_RANGE = 1.1
+CFG.ATTACK_MS = 1600
+CFG.NOTICE_RADIUS = 7
+CFG.ZOMBIE_HIT_MS = 1500
 
 GF.npc = nil
 local nextTick, nextFind = 0, 0
@@ -187,10 +188,10 @@ local function dressAsHuman(z, state)
     local look = GF.Look.choice()
     -- Sandbox'ta kıyafet değiştiyse yeni kıyafeti giyer; parçaları yeniden kaydedilir (aşağıda). Giydirme
     -- olmazsa aynı kıyafet için bir daha denenmez.
-    if (state.outfitName or OUTFIT) ~= look.outfit and state.outfitTried ~= look.outfit then
+    if (state.outfitName or CFG.OUTFIT) ~= look.outfit and state.outfitTried ~= look.outfit then
         state.outfitTried = look.outfit
         if pcall(function() z:dressInNamedOutfit(look.outfit) end) then
-            GF.trace("emily: outfit changed in sandbox options (%s -> %s)", tostring(state.outfitName or OUTFIT), look.outfit)
+            GF.trace("emily: outfit changed in sandbox options (%s -> %s)", tostring(state.outfitName or CFG.OUTFIT), look.outfit)
             state.outfitName, state.outfit = look.outfit, nil
             state.id = z:getPersistentOutfitID()
         end
@@ -321,7 +322,7 @@ function Ghost.looksLikeOldHer(z)
     local ok, yes = pcall(function()
         if z:isFemale() == GF.isMale() then return false end
         local o, st = z:getOutfitName(), GF.state(nil)
-        return o == OUTFIT or o == GF.Look.choice().outfit or (st ~= nil and o == st.outfitName)
+        return o == CFG.OUTFIT or o == GF.Look.choice().outfit or (st ~= nil and o == st.outfitName)
     end)
     return ok and yes
 end
@@ -393,7 +394,7 @@ local function spawn(player, state, x, y, z)
     if now - lastSpawnAt < SPAWN_COOLDOWN_MS then return nil end
     local outfit = GF.Look.choice().outfit
     local list = addZombiesInOutfit(math.floor(x), math.floor(y), math.floor(z), 1, outfit, GF.isMale() and 0 or 100,
-        false, false, false, false, false, false, (state.health or MAX_HEALTH) + GF.HEALTH_BUFFER)
+        false, false, false, false, false, false, (state.health or CFG.MAX_HEALTH) + GF.HEALTH_BUFFER)
     if not list or list:size() == 0 then return nil end
     lastSpawnAt = now
     if state.id then
@@ -414,10 +415,10 @@ local function spawn(player, state, x, y, z)
     state.id = npc:getPersistentOutfitID()
     -- Kayıt yüklenince ya da uzaklaşıp dönünce de buradan doğar; verdiğin kıyafetler silinmesin diye kayıt yalnız
     -- takım değiştiyse sıfırlanır.
-    if (state.outfitName or OUTFIT) ~= outfit then state.outfit = nil end
+    if (state.outfitName or CFG.OUTFIT) ~= outfit then state.outfit = nil end
     state.outfitName = outfit
     dressAsHuman(npc, state)
-    GF.setHealth(npc, state.health or MAX_HEALTH)
+    GF.setHealth(npc, state.health or CFG.MAX_HEALTH)
     return npc
 end
 
@@ -445,7 +446,7 @@ local function ensureNpc(player)
     -- Eski görünümlü (Camper kıyafetli) Emily bir kez kaldırılıp yeni kıyafetiyle yeniden doğar. Sandbox'ta
     -- cinsiyet değiştiyse de (oyun zombinin cinsiyetini sonradan değiştirmiyor) aynı şekilde yeniden doğar.
     local gender = GF.Look.choice().gender
-    if (state.look or 1) < LOOK_VERSION or (state.gender or "female") ~= gender then
+    if (state.look or 1) < CFG.LOOK_VERSION or (state.gender or "female") ~= gender then
         local old = GF.npc or findExisting(state)
         if old then
             old:removeFromWorld()
@@ -453,8 +454,8 @@ local function ensureNpc(player)
         end
         GF.npc = nil
         state.id = nil
-        state.skin = SKIN
-        state.look = LOOK_VERSION
+        state.skin = CFG.SKIN
+        state.look = CFG.LOOK_VERSION
         state.gender, state.outfit, state.outfitName = gender, nil, nil
     end
     if GF.npc and not GF.npc:isDead() and GF.npc:getCurrentSquare() then return GF.npc end
@@ -492,9 +493,9 @@ local function initState(player)
     if md.WP_GF then return end
     md.WP_GF = {
         mode = "follow",
-        health = MAX_HEALTH,
-        skin = SKIN,
-        look = LOOK_VERSION,
+        health = CFG.MAX_HEALTH,
+        skin = CFG.SKIN,
+        look = CFG.LOOK_VERSION,
     }
 end
 
@@ -1016,7 +1017,7 @@ local function gaveUpOn(target, npc, now)
     if target ~= chase.z or now - chase.last > 1000 then chase.z, chase.since, chase.best = target, now, d end
     chase.last = now
     if d < chase.best - 0.25 then chase.best, chase.since = d, now end
-    if d > ATTACK_RANGE * ATTACK_RANGE and now - chase.since > 4000 then
+    if d > CFG.ATTACK_RANGE * CFG.ATTACK_RANGE and now - chase.since > 4000 then
         for z, t in pairs(ignoreUntil) do
             if now >= t then ignoreUntil[z] = nil end
         end
@@ -1050,7 +1051,7 @@ end
 -- ---------------------------------------------------------------- silah
 
 local function meleeType(state)
-    return state.weapon and state.weapon.type or DEFAULT_WEAPON
+    return state.weapon and state.weapon.type or CFG.DEFAULT_WEAPON
 end
 
 local weaponItems = {}
@@ -1115,7 +1116,7 @@ local function weaponSkill(player, item)
 end
 
 local function strike(player, npc, z, state, now, poseMs)
-    nextAttack = now + ATTACK_MS
+    nextAttack = now + CFG.ATTACK_MS
     GF.lastFight = now
     lastCombat = now
     equip(npc, meleeType(state))
@@ -1142,7 +1143,7 @@ local function strike(player, npc, z, state, now, poseMs)
 end
 
 local function canShoot(state)
-    return state.bow and BOWS[state.bow.type] and (state.arrows or 0) > 0
+    return state.bow and CFG.BOWS[state.bow.type] and (state.arrows or 0) > 0
 end
 
 -- Ok hedefi: menzilde, çok yakında olmayan, görüş hattı açık; önce sana yönelenler.
@@ -1150,11 +1151,11 @@ local function bowTarget(player, npc, brave)
     local from = npc:getCurrentSquare()
     if not from then return nil end
     local best, bestD
-    for _, z in ipairs(hostileZombies(npc, BOW_RANGE)) do
+    for _, z in ipairs(hostileZombies(npc, CFG.BOW_RANGE)) do
         local d = dist2(z, npc)
         local threat = z:getTarget() == player or dist2(z, player) < 36 or brave >= 1
         local zsq = z:getCurrentSquare()
-        if d > BOW_MIN * BOW_MIN and threat and zsq and clearLine(from, zsq) then
+        if d > CFG.BOW_MIN * CFG.BOW_MIN and threat and zsq and clearLine(from, zsq) then
             local pd = dist2(z, player)
             if not bestD or pd < bestD then best, bestD = z, pd end
         end
@@ -1164,7 +1165,7 @@ end
 
 local function shoot(player, npc, z, state, now)
     local bowType = state.bow.type
-    nextShot = now + BOWS[bowType]
+    nextShot = now + CFG.BOWS[bowType]
     GF.lastFight = now
     lastCombat = now
     equip(npc, bowType)
@@ -1184,7 +1185,7 @@ local function shoot(player, npc, z, state, now)
         local recover = (SandboxVars.WildernessProgression or {}).ArrowRecoverChance or 60
         local zsq = z:getCurrentSquare()
         if zsq and ZombRand(100) < recover then
-            zsq:AddWorldInventoryItem(ARROW, ZombRandFloat(0.2, 0.8), ZombRandFloat(0.2, 0.8), 0)
+            zsq:AddWorldInventoryItem(CFG.ARROW, ZombRandFloat(0.2, 0.8), ZombRandFloat(0.2, 0.8), 0)
         end
     end
     wearWeapon(player, npc, state, "bow")
@@ -1218,7 +1219,7 @@ local function retreat(player, npc, state, close, nearby, now)
     local len = math.sqrt(vx * vx + vy * vy)
     local playerNear = state.mode == "follow" and dist2(player, npc) < 64 and len > 0.01
     local bx, by
-    local blocked = not playerNear or #nearby >= OVERRUN_COUNT
+    local blocked = not playerNear or #nearby >= CFG.OVERRUN_COUNT
     if not blocked then
         bx, by = player:getX() + vx / len * 1.6, player:getY() + vy / len * 1.6
         for _, z in ipairs(hostileZombies(player, 4)) do
@@ -1236,7 +1237,7 @@ local function retreat(player, npc, state, close, nearby, now)
     -- Geri çekilirken yanındakine bir vuruş (kısa duruşla).
     if now >= nextAttack then
         for _, z in ipairs(close) do
-            if dist2(z, npc) <= ATTACK_RANGE * ATTACK_RANGE and not isDown(z) then
+            if dist2(z, npc) <= CFG.ATTACK_RANGE * CFG.ATTACK_RANGE and not isDown(z) then
                 strike(player, npc, z, state, now, 500)
                 return
             end
@@ -1251,7 +1252,7 @@ end
 -- Canı bitince: ölmez, dinlenmeye çekilir. Evi varsa eve geçer (zombilerin arasından yürümek yerine),
 -- yoksa olduğu yerde oturur. Dinlenirken zombiler onunla uğraşmaz; süre bitince canı yarıya dolmuş kalkar.
 function GF.knockOut(player, npc, state)
-    state.health = MAX_HEALTH * 0.25
+    state.health = CFG.MAX_HEALTH * 0.25
     GF.setHealth(npc, state.health)
     stopMoving(npc)
     local hours = getGameTime():getWorldAgeHours()
@@ -1259,10 +1260,10 @@ function GF.knockOut(player, npc, state)
     local home = state.hx and getCell():getGridSquare(math.floor(state.hx), math.floor(state.hy), math.floor(state.hz or 0))
     if home then
         placeAt(npc, home)
-        state.restUntil = hours + REST_HOURS_HOME
+        state.restUntil = hours + CFG.REST_HOURS_HOME
         HaloTextHelper.addBadText(player, GF.text("IGUI_WP_GF_DownedHome", name))
     else
-        state.restUntil = hours + REST_HOURS_FIELD
+        state.restUntil = hours + CFG.REST_HOURS_FIELD
         HaloTextHelper.addBadText(player, GF.text("IGUI_WP_GF_Downed", name))
     end
     GF.trace("emily: knocked out, resting until world hour %.1f (%s)", state.restUntil, home and "home" or "here")
@@ -1273,7 +1274,7 @@ local function resting(player, npc, state, now)
     if not state.restUntil then return false end
     if getGameTime():getWorldAgeHours() >= state.restUntil then
         state.restUntil = nil
-        state.health = math.max(state.health or 0, MAX_HEALTH * 0.5)
+        state.health = math.max(state.health or 0, CFG.MAX_HEALTH * 0.5)
         HaloTextHelper.addGoodText(player, GF.text("IGUI_WP_GF_Recovered", GF.name()))
         setPose(npc, "none", nil, now)
         return false
@@ -1286,16 +1287,16 @@ end
 
 -- Zombiler onu fark eder, üstüne yürür ve yanındayken vurur.
 local function zombiesHuntNpc(player, npc, state, now)
-    for _, z in ipairs(hostileZombies(npc, NOTICE_RADIUS)) do
+    for _, z in ipairs(hostileZombies(npc, CFG.NOTICE_RADIUS)) do
         local d = dist2(z, npc)
         if z:getTarget() == nil and not z:isOnFloor() and d < dist2(z, player) then
             z:pathToCharacter(npc)
         end
         if d < 0.85 * 0.85 and not z:isOnFloor() and not z:isKnockedDown() and (zombieHitAt[z] or 0) <= now then
-            zombieHitAt[z] = now + ZOMBIE_HIT_MS
+            zombieHitAt[z] = now + CFG.ZOMBIE_HIT_MS
             z:faceThisObject(npc)
             if ZombRand(100) < 40 then
-                state.health = (state.health or MAX_HEALTH) - ZombRandFloat(0.12, 0.25)
+                state.health = (state.health or CFG.MAX_HEALTH) - ZombRandFloat(0.12, 0.25)
                 GF.setHealth(npc, math.max(0.01, state.health))
                 bark("Hurt")
                 if state.health <= 0 then
@@ -1558,13 +1559,13 @@ end
 local function combatPlan(ctx)
     local player, npc, state, now = ctx.player, ctx.npc, ctx.state, ctx.now
     local brave = courage(state)
-    local nearby = hostileZombies(npc, DANGER_RADIUS)
+    local nearby = hostileZombies(npc, CFG.DANGER_RADIUS)
     ctx.nearby = nearby
     local close = {}
     for _, z in ipairs(nearby) do
-        if not isDown(z) and dist2(z, npc) <= CLOSE_RADIUS * CLOSE_RADIUS then table.insert(close, z) end
+        if not isDown(z) and dist2(z, npc) <= CFG.CLOSE_RADIUS * CFG.CLOSE_RADIUS then table.insert(close, z) end
     end
-    if #close >= RETREAT_AT[brave] or #nearby >= OVERRUN_COUNT then
+    if #close >= CFG.RETREAT_AT[brave] or #nearby >= CFG.OVERRUN_COUNT then
         return { kind = "retreat", close = close, nearby = nearby }
     end
     if #close == 0 and canShoot(state) and now >= nextShot then
@@ -1600,7 +1601,7 @@ local function combatAct(ctx, plan)
     branch("fight", string.format("%.1f tiles", math.sqrt(dist2(target, npc))))
     lastCombat = now
     equip(npc, meleeType(state))
-    if dist2(target, npc) <= ATTACK_RANGE * ATTACK_RANGE then
+    if dist2(target, npc) <= CFG.ATTACK_RANGE * CFG.ATTACK_RANGE then
         strike(player, npc, target, state, now)
         return
     end
@@ -1903,7 +1904,7 @@ function STATES.travel.tick(ctx, d)
     local player, npc, state, now = ctx.player, ctx.npc, ctx.state, ctx.now
     setPose(npc, "none", nil, now)
     local sneak = state.mode == "follow" and player:isSneaking()
-    setGait(npc, sneak and "sneak" or (ctx.d > RUN_DIST and runWorks(npc, now) and "run" or "walk"))
+    setGait(npc, sneak and "sneak" or (ctx.d > CFG.RUN_DIST and runWorks(npc, now) and "run" or "walk"))
     if state.mode == "follow" then
         local fx, fy, fz = followSpot(player)
         if (npc:getX() - fx) ^ 2 + (npc:getY() - fy) ^ 2 < 0.7 * 0.7 or ctx.d < 1.4 then
@@ -2855,7 +2856,7 @@ local function update(player, now)
             return
         end
         if now - transitSince <= 5000 then
-            GF.setHealth(npc, math.max(0.01, state.health or MAX_HEALTH))
+            GF.setHealth(npc, math.max(0.01, state.health or CFG.MAX_HEALTH))
             return
         end
         GF.trace("emily: stuck in %s for %.1f s, standing her up", transit, (now - transitSince) / 1000)
@@ -2914,11 +2915,11 @@ local function update(player, now)
     if state.mode == "home" and state.hx then state.px, state.py, state.pz = state.hx, state.hy, state.hz end
     if state.mode == "wait" and not state.wx then state.wx, state.wy, state.wz = npc:getX(), npc:getY(), npc:getZ() end
     if state.mode == "wait" and state.wx then state.px, state.py, state.pz = state.wx, state.wy, state.wz end
-    GF.setHealth(npc, math.max(0.01, state.health or MAX_HEALTH))
+    GF.setHealth(npc, math.max(0.01, state.health or CFG.MAX_HEALTH))
 
     -- Kısa hareketler (e_...) sen uzaklaşınca yarıda kalır; takip beklemez.
     local emoting = string.sub(npc:getVariableString("WPPose") or "", 1, 2) == "e_"
-    if emoting and state.mode == "follow" and dist2(player, npc) > (FOLLOW_DIST + 1) ^ 2 then poseUntil = now end
+    if emoting and state.mode == "follow" and dist2(player, npc) > (CFG.FOLLOW_DIST + 1) ^ 2 then poseUntil = now end
     if emoting and poseUntil > now and #hostileZombies(npc, 6) > 0 then poseUntil = now end
     if poseUntil > 0 and now < poseUntil then return end
     if poseUntil > 0 then setPose(npc, "none", nil, now) end
@@ -2933,7 +2934,7 @@ local function update(player, now)
         return
     end
     if zombiesHuntNpc(player, npc, state, now) then return end
-    if lastCombat > 0 and now - lastCombat > UNEQUIP_MS then
+    if lastCombat > 0 and now - lastCombat > CFG.UNEQUIP_MS then
         lastCombat = 0
         unequip(npc)
         GF.cleanLook(npc)
@@ -2965,14 +2966,14 @@ local function update(player, now)
     else
         floorDiffSince = nil
     end
-    if state.mode == "follow" and (d > TELEPORT_DIST or (floorDiffSince and now - floorDiffSince > 1500)) then
+    if state.mode == "follow" and (d > CFG.TELEPORT_DIST or (floorDiffSince and now - floorDiffSince > 1500)) then
         floorDiffSince = nil
         resetStuck()
         GF.trace("emily: teleport to you (%.1f tiles, floor %d vs %d)", d, math.floor(npc:getZ()), math.floor(player:getZ()))
         teleportNear(npc, player)
         return
     end
-    local limit = state.mode == "home" and 6 or (state.mode == "wait" and 4 or FOLLOW_DIST)
+    local limit = state.mode == "home" and 6 or (state.mode == "wait" and 4 or CFG.FOLLOW_DIST)
     -- Evde: evin içindeyse (açık alanda 6 kare içindeyse) yerinde sayılır; uğraşlar evin her yerinde olur.
     local away = d > limit
     if away and state.mode == "home" and inRegion(ctx, npc:getCurrentSquare()) then away = false end
@@ -3112,7 +3113,7 @@ Events.OnTick.Add(function()
     -- Yeniden doğduktan sonraki 60 sn: eski kopya belirdiği karede kaldırılır (sen görmeden).
     if GF.ghostWatch() and getPlayer() then GF.sweepStrays(getPlayer()) end
     if now < nextTick then return end
-    nextTick = now + TICK_MS
+    nextTick = now + CFG.TICK_MS
     local player = getPlayer()
     if not player then return end
     if player:isDead() then
@@ -3121,7 +3122,7 @@ Events.OnTick.Add(function()
     end
     mourn = nil
     if now >= nextFind then
-        nextFind = now + FIND_MS
+        nextFind = now + CFG.FIND_MS
         initState(player)
         GF.sweepStrays(player)
     end
@@ -3168,7 +3169,7 @@ Events.EveryTenMinutes.Add(function()
     local state = GF.state(nil)
     if not state or state.dead or not GF.npc then return end
     if #hostileZombies(GF.npc, 10) == 0 then
-        state.health = math.min(MAX_HEALTH, (state.health or MAX_HEALTH) + 0.05)
+        state.health = math.min(CFG.MAX_HEALTH, (state.health or CFG.MAX_HEALTH) + 0.05)
     end
 end)
 
@@ -3238,7 +3239,7 @@ function GF.reset(player)
     else
         teleportNear(npc, player)
     end
-    GF.setHealth(npc, math.max(0.01, state.health or MAX_HEALTH))
+    GF.setHealth(npc, math.max(0.01, state.health or CFG.MAX_HEALTH))
 end
 
 -- Silah ver: oyuncunun silahı Emily'ye geçer (türü ve sağlamlığı saklanır); aynı yuvadaki eskisi geri verilir.
@@ -3253,7 +3254,7 @@ function GF.takeWeapon(player, slot)
     end
     state[slot] = nil
     if slot == "bow" and (state.arrows or 0) > 0 then
-        player:getInventory():AddItems(ARROW, state.arrows)
+        player:getInventory():AddItems(CFG.ARROW, state.arrows)
         state.arrows = 0
     end
     if GF.npc then unequip(GF.npc) end
@@ -3262,7 +3263,7 @@ end
 function GF.giveWeapon(player, item)
     local state = GF.state(player)
     if not state or state.dead then return end
-    local slot = BOWS[item:getFullType()] and "bow" or "weapon"
+    local slot = CFG.BOWS[item:getFullType()] and "bow" or "weapon"
     GF.takeWeapon(player, slot)
     if player:getPrimaryHandItem() == item then player:setPrimaryHandItem(nil) end
     if player:getSecondaryHandItem() == item then player:setSecondaryHandItem(nil) end
@@ -3275,9 +3276,9 @@ function GF.giveArrows(player)
     local state = GF.state(player)
     if not state or state.dead then return end
     local inv = player:getInventory()
-    local n = inv:getCountType(ARROW)
+    local n = inv:getCountType(CFG.ARROW)
     if n <= 0 then return end
-    inv:RemoveAll(ARROW, n)
+    inv:RemoveAll(CFG.ARROW, n)
     state.arrows = (state.arrows or 0) + n
     bark("Arrows")
 end
@@ -3287,7 +3288,7 @@ local function giftableWeapons(player)
     local items = player:getInventory():getItems()
     for i = 0, items:size() - 1 do
         local it = items:get(i)
-        if instanceof(it, "HandWeapon") and it:getCondition() > 0 and (BOWS[it:getFullType()] or not it:isRanged()) then
+        if instanceof(it, "HandWeapon") and it:getCondition() > 0 and (CFG.BOWS[it:getFullType()] or not it:isRanged()) then
             table.insert(list, it)
         end
     end
@@ -3299,7 +3300,7 @@ GF.giftableWeapons = giftableWeapons
 GF.move = { pathTo = pathTo, setPose = setPose, setGait = setGait, stopMoving = stopMoving, placeAt = placeAt,
             placeExact = placeExact }
 GF.weaponItemCached = weaponItem
-GF.ARROW = ARROW
+GF.CFG.ARROW = CFG.ARROW
 
 function GF.weaponLabel(state, slot)
     local w = state[slot]
