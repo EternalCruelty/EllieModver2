@@ -383,6 +383,44 @@ end
 local origTalk = WP.GFTalk
 local pending = nil
 
+-- Chat-window replies use Girlfriend Mod's normal dialogue queue so Ellie speaks
+-- through WP.npcSay on the mod's regular OnTick dialogue handler.
+local chatSpeechQueue = {}
+local chatSpeechSeq = 0
+function LLM.sayChat(text)
+    text = trim(text)
+    if text == "" then return false end
+    if #chatSpeechQueue >= 20 then
+        print("[EllieOverhaul] overhead speech queue is full; chat reply remains in the window")
+        return false
+    end
+    table.insert(chatSpeechQueue, text)
+    return true
+end
+
+local function playNextChatSpeech()
+    if #chatSpeechQueue == 0 or (WP.GFTalkBusy and WP.GFTalkBusy()) then return end
+    local player, npc = getPlayer(), GF and GF.npc
+    if not player or not npc or npc:isDead() then return end
+
+    local text = table.remove(chatSpeechQueue, 1)
+    chatSpeechSeq = chatSpeechSeq + 1
+    local ctx = "EOChat"
+    local exchange = tostring(chatSpeechSeq)
+    local textKey = "IGUI_WP_GF_" .. ctx .. "_" .. exchange .. "_1"
+
+    WP.GFTalkData[ctx] = WP.GFTalkData[ctx] or {}
+    WP.GFTalkData[ctx][exchange] = { "G" }
+    EO.text[textKey] = text
+
+    -- This is the original Girlfriend Mod function, captured before our LLM wrapper.
+    -- It queues the line; WP_CompanionTalk's OnTick later displays it via WP.npcSay.
+    if not origTalk(player, true, ctx, 10, exchange) then
+        WP.GFTalkData[ctx][exchange] = nil
+        EO.text[textKey] = nil
+    end
+end
+
 -- Returns true/false when the LLM path handled the request, nil to let the normal talk code run.
 local function tryTalk(player, manual, topic, clear)
     if not LLM.ready() then return nil end
@@ -455,6 +493,8 @@ Events.OnTick.Add(function()
         local ok, e = pcall(pollResponse, now)
         if not ok then print("[EllieOverhaul] response poll error: " .. tostring(e)) end
     end
+    local speechOk, speechErr = pcall(playNextChatSpeech)
+    if not speechOk then print("[EllieOverhaul] overhead chat speech error: " .. tostring(speechErr)) end
     if EO.mode ~= "llm" then return end
     checkPending(now)
     if now >= nextPrefetch and LLM.ready() and not inflight then
