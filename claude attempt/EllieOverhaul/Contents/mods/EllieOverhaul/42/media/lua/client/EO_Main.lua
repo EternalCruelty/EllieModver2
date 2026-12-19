@@ -31,14 +31,6 @@ EO.Packs = {
       desc = "Ellie's lines are written on the fly by your local llama server. Needs the bridge running and a successful Connect above. Until a line is ready, the shipped Ellie dialogue is used." },
 }
 
--- ---------------------------------------------------------------- snapshot of the original mod's data
-
-EO.orig = { talk = {}, bark = {}, work = {}, arc = {} }
-for ctx in pairs(EO.Talk) do EO.orig.talk[ctx] = WP.GFTalkData[ctx] end
-for kind in pairs(EO.Bark) do EO.orig.bark[kind] = WP.GFBarkCounts[kind] end
-for kind in pairs(EO.Work) do EO.orig.work[kind] = H and H.WORK_LINES and H.WORK_LINES[kind] or nil end
-for kind in pairs(EO.Arc) do EO.orig.arc[kind] = H and H.ARC_LINES and H.ARC_LINES[kind] or nil end
-
 -- ---------------------------------------------------------------- Ellie's tables
 
 -- Conversations: build the G/P speaker order the Girlfriend Mod uses and register each line's text.
@@ -68,25 +60,24 @@ for kind, lines in pairs(EO.Arc) do
 end
 for n, text in ipairs(EO.GiftQuick) do EO.text["IGUI_WP_GF_GiftQuick_" .. n] = text end
 
--- Always point the companion framework at Ellie's rewritten dialogue tables.
+-- The original mod remains the companion engine; all visible dialogue tables are Ellie-authored.
+-- LLM mode uses the same bundled tables as its fallback.
 function EO.applySource(id)
-    -- Keep the original mod as the companion framework, never as a dialogue source.
     if id ~= "ellie" and id ~= "llm" then id = "ellie" end
     EO.mode = id
     -- The original framework contains an appearance-compliment topic; never expose it for Ellie.
     WP.GFTalkData.Compliment = nil
-    local ellie = true
     for ctx in pairs(EO.Talk) do
-        WP.GFTalkData[ctx] = ellie and EO.ellieTalk[ctx] or EO.orig.talk[ctx]
+        WP.GFTalkData[ctx] = EO.ellieTalk[ctx]
     end
     for kind, lines in pairs(EO.Bark) do
-        WP.GFBarkCounts[kind] = ellie and #lines or EO.orig.bark[kind]
+        WP.GFBarkCounts[kind] = #lines
     end
     if H and H.WORK_LINES then
-        for kind, lines in pairs(EO.Work) do H.WORK_LINES[kind] = ellie and #lines or EO.orig.work[kind] end
+        for kind, lines in pairs(EO.Work) do H.WORK_LINES[kind] = #lines end
     end
     if H and H.ARC_LINES then
-        for kind, lines in pairs(EO.Arc) do H.ARC_LINES[kind] = ellie and #lines or EO.orig.arc[kind] end
+        for kind, lines in pairs(EO.Arc) do H.ARC_LINES[kind] = #lines end
     end
 end
 
