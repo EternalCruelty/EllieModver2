@@ -2,9 +2,10 @@
 -- A window modelled on the new-game character creation clothing screen: a rotating 3D preview of Ellie on the left,
 -- body slots and the items you can put in each slot on the right, plus texture variant and colour pickers.
 -- Make-up items are ordinary clothing slots and appear in the same list.
---   normal mode: items come from your inventory (including bags) and from containers and floor items within
---                3 tiles of you or Ellie. Chosen items are handed to Ellie and leave their container.
---   debug mode:  every clothing item in the game is offered and nothing is consumed.
+--   normal mode: items come from your inventory (including bags) and containers within 3 tiles
+--                of you or Ellie. Chosen items are handed to Ellie and leave their source container.
+--                Floor items are intentionally excluded until world-item transfer can be made transactional.
+--   debug mode:  every clothing item in the game is offered; new instances are created and nothing is consumed.
 -- Debug mode is on when the game itself runs in debug, or when ticked in Options > Mods > Ellie Overhaul.
 -- Open it from the right-click menu next to Ellie.
 require "ISUI/ISCollapsableWindow"
@@ -12,6 +13,7 @@ require "ISUI/ISUI3DModel"
 require "ISUI/ISScrollingListBox"
 require "ISUI/ISComboBox"
 require "ISUI/ISButton"
+require "ISUI/ISTextEntryBox"
 require "WP_Companion"
 require "WP_CompanionGear"
 require "WP_CompanionStyle"
@@ -76,6 +78,87 @@ local function slotLabel(key)
     return s
 end
 
+-- Presets live in Zomboid/Lua, outside the active save, so they survive new worlds.
+local PRESET_FILE = "EllieWardrobePresets.txt"
+
+local function presetName(value)
+    value = tostring(value or "")
+    value = string.gsub(value, "[^%w _%-]", "")
+    value = string.gsub(value, "^%s+", "")
+    value = string.gsub(value, "%s+$", "")
+    return string.sub(value, 1, 40)
+end
+
+local function readPresets()
+    local presets = {}
+    local reader = getFileReader(PRESET_FILE, false)
+    if not reader then return presets end
+    local line = reader:readLine()
+    while line do
+        local name, data = string.match(line, "^([^|]+)|(.+)$")
+        if name and data then presets[name] = data end
+        line = reader:readLine()
+    end
+    reader:close()
+    return presets
+end
+
+local function writePresets(presets)
+    local names = {}
+    for name in pairs(presets) do table.insert(names, name) end
+    table.sort(names)
+    local writer = getFileWriter(PRESET_FILE, true, false)
+    if not writer then return false end
+    for _, name in ipairs(names) do
+        writer:write(name .. "|" .. presets[name] .. "\n")
+    end
+    writer:close()
+    return true
+end
+
+local function encodeSlots(slots)
+    local records = {}
+    for _, slot in pairs(slots or {}) do
+        local fullType = slot.cand and slot.cand.fullType or (slot.entry and slot.entry.type)
+        if fullType and fullType ~= "" then
+            local tex = slot.entry and slot.entry.tex
+            local tint = slot.entry and slot.entry.tint
+            table.insert(records, table.concat({
+                tostring(fullType), tostring(tex == nil and "" or tex),
+                tostring(tint and tint[1] or ""), tostring(tint and tint[2] or ""),
+                tostring(tint and tint[3] or "")
+            }, ","))
+        end
+    end
+    table.sort(records)
+    return table.concat(records, ";")
+end
+
+local function decodeSlots(data)
+    local slots = {}
+    local manager = getScriptManager()
+    for record in string.gmatch(data or "", "[^;]+") do
+        local fullType, tex, red, green, blue = string.match(record, "^([^,]+),([^,]*),([^,]*),([^,]*),([^,]*)$")
+        if fullType then
+            local script = manager:getItem(fullType)
+            if script and script:getItemType() == ItemType.CLOTHING then
+                local key = slotKey(script)
+                if key then
+                    local tint
+                    if red ~= "" and green ~= "" and blue ~= "" then
+                        tint = { tonumber(red), tonumber(green), tonumber(blue) }
+                    end
+                    local name = tostring(script:getDisplayName() or fullType)
+                    local cand = { fullType = fullType, name = name, key = key, source = "preset" }
+                    slots[key] = { cand = cand, entry = { type = fullType,
+                        tex = tex ~= "" and tonumber(tex) or nil, tint = tint }, name = name }
+                end
+            end
+        end
+    end
+    return slots
+end
+
 -- ---------------------------------------------------------------- candidates (normal mode)
 
 local function wornByPlayer(player, item)
@@ -138,18 +221,8 @@ function W.collectNearby(player)
                     if cont then scanContainer(out, player, cont, "nearby " .. tostring(cont:getType()), 0) end
                 end
             end
-            local wobs = sq:getWorldObjects()
-            for i = 0, wobs:size() - 1 do
-                local wo = wobs:get(i)
-                local item = wo:getItem()
-                local clothing = false
-                pcall(function() clothing = item:IsClothing() end)
-                local key = clothing and slotKey(item)
-                if key then
-                    table.insert(out, { item = item, world = wo, fullType = item:getFullType(),
-                        name = item:getDisplayName(), key = key, tex = item:getTex(), source = "on the floor" })
-                end
-            end
+            -- Floor items are deliberately excluded: transferring an IsoWorldInventoryObject
+            -- requires a separate ownership transaction. Inventory and nearby containers are safe sources.
         end)
         if not ok then print("[EllieOverhaul] wardrobe scan error: " .. tostring(err)) end
     end
@@ -166,19 +239,18 @@ function W.collectAll()
     local all = getScriptManager():getAllItems()
     for i = 0, all:size() - 1 do
         local s = all:get(i)
-        local isClothing = false
-        pcall(function() isClothing = s:getTypeString() == "Clothing" end)
-        if not isClothing then
-            pcall(function() isClothing = string.find(tostring(s:getType()), "Clothing", 1, true) ~= nil end)
-        end
+        -- Build 42 script Items expose ItemType and BodyLocation directly.
+        -- getTypeString()/getType() are not Item-script APIs and caused the old
+        -- collector to call nil while the debug wardrobe was being populated.
+        local itemType = s:getItemType()
+        local isClothing = itemType == ItemType.CLOTHING or itemType == ItemType.ALARM_CLOCK_CLOTHING
         if isClothing then
             local key = slotKey(s)
-            local obsolete = false
-            pcall(function() obsolete = s:getObsolete() end)
+            local obsolete = s:getObsolete()
             if key and not obsolete then
-                local name = tostring(s:getDisplayName())
+                local name = tostring(s:getDisplayName() or s:getFullName())
                 table.insert(out, { fullType = s:getFullName(), name = name, key = key,
-                    tex = s:getNormalTexture(), source = "debug" })
+                    source = "debug" })
             end
         end
     end
@@ -237,32 +309,15 @@ local function paint(item, entry)
     end)
 end
 
--- Take the chosen item out of wherever it was and into the player's inventory (a new item in debug mode).
+-- Return a real source item without detaching it. Gear.giveClothing owns the transfer:
+-- it records the outfit entry first, then removes the item from its current container.
+-- Debug entries are materialized as fresh instances and never consume a source item.
 local function materialize(player, slot)
     local cand = slot.cand
-    local item
-    if cand.item then
-        item = cand.item
-        if cand.world then
-            pcall(function()
-                local sq = cand.world:getSquare()
-                if sq then sq:transmitRemoveItemFromSquare(cand.world) end
-                cand.world:removeFromWorld()
-                cand.world:removeFromSquare()
-            end)
-        else
-            local cont = item:getContainer()
-            if cont and cont ~= player:getInventory() then
-                cont:Remove(item)
-                pcall(function() cont:setDrawDirty(true) end)
-            end
-        end
-    else
-        item = instanceItem(cand.fullType)
-    end
+    local item = cand.item
+    if not item then item = instanceItem(cand.fullType) end
     if not item then return nil end
     paint(item, slot.entry)
-    if item:getContainer() ~= player:getInventory() then player:getInventory():AddItem(item) end
     return item
 end
 
@@ -344,7 +399,7 @@ function Win:createChildren()
     local itemsX = x0 + CAT_W + PAD
     local itemsW = self.width - itemsX - PAD
     local pickerH = ROW * 2 + 12 + FH
-    local listsH = self.height - listsTop - PAD * 2 - ROW * 2 - pickerH - 8
+    local listsH = self.height - listsTop - PAD * 2 - ROW * 3 - pickerH - 14
     self.catList = newList(self, x0, listsTop, CAT_W, listsH)
     self.catList:setOnMouseDownFunction(self, Win.onCategory)
     self.itemList = newList(self, itemsX, listsTop, itemsW, listsH)
@@ -371,6 +426,18 @@ function Win:createChildren()
     self.closeBtn = newButton(self, "Close", Win.onCloseBtn, x0 + (bw + PAD) * 2, by - ROW - 6, bw)
     self.styleBtn = newButton(self, "Hair / skin / name...", Win.onStyle, x0, by, bw + PAD + bw)
     self.returnBtn = newButton(self, "Return my clothes", Win.onReturn, x0 + (bw + PAD) * 2, by, bw)
+
+    local presetY = by - ROW * 2 - 12
+    local presetInputW = math.floor((self.width - x0 - PAD * 3) * 0.58)
+    self.presetName = ISTextEntryBox:new("", x0, presetY, presetInputW, ROW)
+    self.presetName:initialise()
+    self.presetName:instantiate()
+    self:addChild(self.presetName)
+    local presetButtonW = math.floor((self.width - x0 - PAD * 3 - presetInputW) / 2)
+    self.savePresetBtn = newButton(self, "Save preset", Win.onSavePreset,
+        x0 + presetInputW + PAD, presetY, presetButtonW)
+    self.loadPresetBtn = newButton(self, "Load preset", Win.onLoadPreset,
+        x0 + presetInputW + PAD + presetButtonW + PAD, presetY, presetButtonW)
 
     self:loadData()
     self:refreshModel()
@@ -498,14 +565,65 @@ function Win:onReset()
     self:refreshModel()
 end
 
+function Win:onSavePreset()
+    local name = presetName(self.presetName:getText())
+    if name == "" then
+        print("[EllieOverhaul] enter a preset name first")
+        return
+    end
+    local data = encodeSlots(self.slots)
+    if data == "" then
+        print("[EllieOverhaul] no clothing selected to save")
+        return
+    end
+    local presets = readPresets()
+    presets[name] = data
+    if writePresets(presets) then
+        print("[EllieOverhaul] saved wardrobe preset: " .. name)
+        pcall(function() HaloTextHelper.addText(self.player, "Saved preset: " .. name) end)
+    else
+        print("[EllieOverhaul] could not write wardrobe preset file")
+    end
+end
+
+function Win:onLoadPreset()
+    local name = presetName(self.presetName:getText())
+    local data = readPresets()[name]
+    if not data then
+        print("[EllieOverhaul] wardrobe preset not found: " .. name)
+        return
+    end
+    local loaded = decodeSlots(data)
+    if not next(loaded) then
+        print("[EllieOverhaul] wardrobe preset contains no currently available clothing: " .. name)
+        return
+    end
+    self.slots = loaded
+    self:refreshModel()
+    print("[EllieOverhaul] loaded wardrobe preset: " .. name)
+    pcall(function() HaloTextHelper.addText(self.player, "Loaded preset: " .. name) end)
+end
+
 function Win:onApply()
     local player = self.player
+    local state = GF.state(player)
+    if not state or state.dead or not GF.npc or GF.npc:isDead() then
+        self:close()
+        return
+    end
     local given, failed = 0, 0
     for _, slot in pairs(self.slots) do
         if slot.cand then
             local item = materialize(player, slot)
-            local ok = item and pcall(GF.gear.giveClothing, player, item)
-            if ok then given = given + 1 else failed = failed + 1 end
+            if not item then
+                failed = failed + 1
+            else
+                local fullType = item:getFullType()
+                local ok = pcall(GF.gear.giveClothing, player, item)
+                local last = state.outfit and state.outfit[#state.outfit]
+                local equipped = ok and last and last.type == fullType and last.given == true
+                if equipped then given = given + 1 else failed = failed + 1 end
+            end
         end
     end
     print("[EllieOverhaul] wardrobe applied: " .. given .. " given, " .. failed .. " failed")
@@ -568,12 +686,31 @@ function Win:new(player)
 end
 
 function W.open(player)
+    if not player then return end
     if W.window then W.window:close() end
     local win = Win:new(player)
     win:initialise()
     win:addToUIManager()
     W.window = win
 end
+
+function W.toggle(player)
+    if W.window then
+        W.window:close()
+        return
+    end
+    W.open(player)
+end
+
+-- F6 opens the regular wardrobe. Debug mode only changes the available clothing list;
+-- it does not change the hotkey or the normal wardrobe entry point.
+Events.OnKeyPressed.Add(function(key)
+    if key ~= EO.wardrobeKey() then return end
+    local player = getPlayer()
+    local npc = GF.npc
+    if not player or player:isDead() or not npc or npc:isDead() then return end
+    W.toggle(player)
+end)
 
 -- ---------------------------------------------------------------- context menu next to Ellie
 

@@ -2,9 +2,8 @@
 -- Loads after GirlfriendMod and swaps in Ellie's name, look and dialogue without touching the original files.
 -- Dialogue sources (switch in the F5 window, EO_Window.lua):
 --   ellie    = the dialogue shipped with this mod (default)
---   original = the Girlfriend Mod's own Emily text, untouched
 --   llm      = live lines from a local llama server (EO_LLM.lua), falling back to the shipped Ellie text
--- Any text key not covered by the shipped Ellie set falls back to the original mod, with "Emily" turned into "Ellie".
+-- Untranslated engine keys retain framework fallback text, with the legacy name normalized.
 require "WP_Companion"
 require "WP_CompanionLook"
 require "WP_CompanionTalkData"
@@ -28,19 +27,9 @@ EO.mode = "ellie"
 EO.Packs = {
     { id = "ellie", label = "Ellie - dialogue shipped with this mod",
       desc = "Ellie's rewritten dialogue: sarcastic, guarded, soft underneath. Works offline." },
-    { id = "original", label = "Original Girlfriend Mod (Emily)",
-      desc = "The Girlfriend Mod's own dialogue and the name Emily, exactly as the original author wrote it." },
     { id = "llm", label = "Local LLM - live generation",
       desc = "Ellie's lines are written on the fly by your local llama server. Needs the bridge running and a successful Connect above. Until a line is ready, the shipped Ellie dialogue is used." },
 }
-
--- ---------------------------------------------------------------- snapshot of the original mod's data
-
-EO.orig = { talk = {}, bark = {}, work = {}, arc = {} }
-for ctx in pairs(EO.Talk) do EO.orig.talk[ctx] = WP.GFTalkData[ctx] end
-for kind in pairs(EO.Bark) do EO.orig.bark[kind] = WP.GFBarkCounts[kind] end
-for kind in pairs(EO.Work) do EO.orig.work[kind] = H and H.WORK_LINES and H.WORK_LINES[kind] or nil end
-for kind in pairs(EO.Arc) do EO.orig.arc[kind] = H and H.ARC_LINES and H.ARC_LINES[kind] or nil end
 
 -- ---------------------------------------------------------------- Ellie's tables
 
@@ -71,22 +60,24 @@ for kind, lines in pairs(EO.Arc) do
 end
 for n, text in ipairs(EO.GiftQuick) do EO.text["IGUI_WP_GF_GiftQuick_" .. n] = text end
 
--- Point the Girlfriend Mod at Ellie's tables (ellie, llm) or put the original ones back (original).
+-- The original mod remains the companion engine; all visible dialogue tables are Ellie-authored.
+-- LLM mode uses the same bundled tables as its fallback.
 function EO.applySource(id)
-    if id ~= "ellie" and id ~= "original" and id ~= "llm" then id = "ellie" end
+    if id ~= "ellie" and id ~= "llm" then id = "ellie" end
     EO.mode = id
-    local ellie = id ~= "original"
+    -- The original framework contains an appearance-compliment topic; never expose it for Ellie.
+    WP.GFTalkData.Compliment = nil
     for ctx in pairs(EO.Talk) do
-        WP.GFTalkData[ctx] = ellie and EO.ellieTalk[ctx] or EO.orig.talk[ctx]
+        WP.GFTalkData[ctx] = EO.ellieTalk[ctx]
     end
     for kind, lines in pairs(EO.Bark) do
-        WP.GFBarkCounts[kind] = ellie and #lines or EO.orig.bark[kind]
+        WP.GFBarkCounts[kind] = #lines
     end
     if H and H.WORK_LINES then
-        for kind, lines in pairs(EO.Work) do H.WORK_LINES[kind] = ellie and #lines or EO.orig.work[kind] end
+        for kind, lines in pairs(EO.Work) do H.WORK_LINES[kind] = #lines end
     end
     if H and H.ARC_LINES then
-        for kind, lines in pairs(EO.Arc) do H.ARC_LINES[kind] = ellie and #lines or EO.orig.arc[kind] end
+        for kind, lines in pairs(EO.Arc) do H.ARC_LINES[kind] = #lines end
     end
 end
 
@@ -101,18 +92,22 @@ end
 
 EO.applySource("ellie")
 
--- Text lookup: Ellie's lines first (female mode only), original text otherwise.
+-- Text lookup: use Ellie-specific lines first; retain compatibility fallback for untranslated engine keys.
 local originalText = GF.text
 function GF.text(key, ...)
     local t = EO.text[key]
-    if t and EO.mode ~= "original" and not Look.choice().male then
+    if t then
         local arg = ...
         if arg ~= nil then
             t = (string.gsub(t, "%%1", (string.gsub(tostring(arg), "%%", "%%%%"))))
         end
         return t
     end
-    return originalText(key, ...)
+    local fallback = originalText(key, ...)
+    if type(fallback) == "string" then
+        fallback = string.gsub(fallback, "[Ee]mily", "Ellie")
+    end
+    return fallback
 end
 
 -- ---------------------------------------------------------------- name
@@ -120,9 +115,8 @@ end
 local originalResolve = Look.resolve
 function Look.resolve(v)
     local out = originalResolve(v)
-    if EO.mode ~= "original" and not out.male and (out.name == nil or out.name == "Emily") then
-        out.name = "Ellie"
-    end
+    -- The companion identity is always Ellie, even when the player customizes her appearance.
+    out.name = "Ellie"
     return out
 end
 
@@ -148,13 +142,11 @@ local function preset()
 end
 
 local function applyPreset(player)
-    if EO.mode == "original" then return false end
     local state = GF.state(player)
     if not state or state.dead then return false end
     if state.ellieDone then return true end
     local sb = SandboxVars and SandboxVars.GirlfriendMod or {}
-    local untouched = tonumber(sb.Gender or 1) ~= 2
-        and (sb.Name == nil or sb.Name == "" or sb.Name == "Emily")
+    local untouched = sb.Name == nil or sb.Name == "" or sb.Name == "Emily"
     if state.custom == nil and untouched then
         state.custom = preset()
         GF.restyle(player)
@@ -184,10 +176,15 @@ end)
 
 require "EO_LLM"
 require "EO_Window"
+require "EO_Chat"
 require "EO_Wardrobe"
 
 Events.OnGameStart.Add(function()
     EO.LLM.loadConfig()
+    if EO.LLM.cfg.mode ~= "ellie" and EO.LLM.cfg.mode ~= "llm" then
+        EO.LLM.cfg.mode = "ellie"
+        EO.LLM.saveConfig()
+    end
     EO.applySource(EO.LLM.cfg.mode)
     nextCheck = 0
 end)

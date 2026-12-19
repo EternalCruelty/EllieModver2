@@ -190,33 +190,7 @@ T.Joke = {
       "E:'Can't talk, I'm dead on my feet.' Wait, that's the zombie's line. Ugh. I'm cutting that one." },
 }
 
-T.Compliment = {
-    { "P:You're really good at this.",
-      "E:Don't. I'll start believing you.",
-      "P:Believe me.",
-      "E:...Okay. Maybe a little." },
-    { "P:I like your laugh.",
-      "E:What? Why would you say that? Now I'm gonna be weird about laughing.",
-      "P:Don't be.",
-      "E:Too late. Thanks, I guess." },
-    { "P:You look great today.",
-      "E:I'm covered in dirt.",
-      "P:Great dirt.",
-      "E:Shut up. ...Thanks." },
-    { "P:I'm glad you're here.",
-      "E:Yeah, well. Me too. Obviously.",
-      "P:Obviously?",
-      "E:Okay, not obviously. Very much. Happy?" },
-    { "P:You're braver than you think.",
-      "E:I'm mostly just stubborn.",
-      "P:That too.",
-      "E:Hey." },
-    { "P:You're smart.",
-      "E:Nah. I'm just fast at figuring out what not to do.",
-      "P:That's still smart.",
-      "E:Fine. I'll take it." },
-}
-
+-- Appearance-compliment dialogue is intentionally omitted for the 14-year-old companion.
 T.Plan = {
     { "P:What's the plan?",
       "E:Loot, don't die, find a bike. Detailed, I know.",
@@ -309,80 +283,7 @@ T.GiftTag = {
 }
 
 -- Together scenes
-T.TogBed = {
-    { "E:Ugh, this is the best thing that's happened all week.",
-      "P:Cuddling?",
-      "E:A bed. The cuddling is... also fine." },
-    { "E:Don't move. I just got comfortable.",
-      "P:I wasn't going to.",
-      "E:Good. Stay." },
-    { "P:Warm enough?",
-      "E:Warm enough to forget the world is ending. Shh.",
-      "P:Okay.",
-      "E:Keep going. Don't stop." },
-    { "E:If I fall asleep first, don't draw on my face.",
-      "P:Tempting.",
-      "E:I will know. I will always know." },
-}
-T.TogRelax = {
-    { "E:Okay. Okay, I can do this. Relax. Be a normal person.",
-      "P:You're doing great.",
-      "E:Yeah? Okay. Don't jinx it." },
-    { "E:Five minutes. No dead guys. No scavenging. Just this.",
-      "P:Deal.",
-      "E:Best deal I've made all year." },
-    { "P:Everything alright?",
-      "E:Yeah. For once, everything is actually alright. Weird.",
-      "P:Weird.",
-      "E:Very weird. I like it." },
-    { "E:You have no idea how long it's been since I just sat still.",
-      "P:Enjoy it.",
-      "E:I plan to." },
-}
-T.TogLapYou = {
-    { "E:Don't laugh. This is comfortable.",
-      "P:I'm not laughing.",
-      "E:Good. Because I'm very serious about this nap." },
-    { "E:I'm taking your lap hostage. Ransom is snacks.",
-      "P:What kind?",
-      "E:Surprise me." },
-    { "P:You can stay as long as you want.",
-      "E:Careful. I might.",
-      "P:Good.",
-      "E:...Yeah. Good." },
-}
-T.TogLapHer = {
-    { "P:Is this okay?",
-      "E:You're a pillow now. Congratulations on your promotion.",
-      "P:I'll take it." },
-    { "E:You comfy?",
-      "P:Very.",
-      "E:Don't fall asleep on my legs. They'll go numb and then we have a problem." },
-    { "E:Just rest. I've got you.",
-      "P:Thanks.",
-      "E:Shh. Don't thank me. Just rest." },
-}
-T.TogMassageHer = {
-    { "E:Ow, ow, right there. Yes. Don't stop.",
-      "P:Knots?",
-      "E:Entire rope collection. Keep going." },
-    { "E:Oh my god, that's amazing. Marry me.",
-      "P:Careful what you ask.",
-      "E:Just kidding. Mostly." },
-    { "P:Better?",
-      "E:Way better. You have actual talent. Who knew." },
-}
-T.TogMassageYou = {
-    { "E:Hold still. You're all knots.",
-      "P:It's been a rough week.",
-      "E:Yeah, I can tell. Breathe." },
-    { "E:Is this okay?",
-      "P:Perfect.",
-      "E:I'm shockingly good at this. Don't spread it around." },
-    { "E:There. How's that?",
-      "P:I feel brand new.",
-      "E:Good. Now go be a hero again." },
-}
+-- Intimate bed, lap and massage exchanges are intentionally omitted.
 T.TogDance = {
     { "E:I don't dance. Seriously.",
       "P:Just one song.",

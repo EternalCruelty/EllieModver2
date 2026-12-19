@@ -36,7 +36,6 @@ local TOPICS = {
     { "HowAreYou", "IGUI_WP_GF_Menu_HowAreYou", "undecided" },
     { "AboutHer", "IGUI_WP_GF_Menu_AboutHer", "shrug" },
     { "Joke", "IGUI_WP_GF_Menu_Joke", "clap" },
-    { "Compliment", "IGUI_WP_GF_Menu_Compliment", "thankyou" },
     { "Plan", "IGUI_WP_GF_Menu_Plan", "comehere" },
 }
 
@@ -121,7 +120,7 @@ local function showGifts(player)
     showMenu(menu, player)
 end
 
--- Birlikte (WP_CompanionTogether): Interact > grup (sevgi, dans, rahatlama, selamlaşma, oyun) > tür.
+-- Platonic companion activities: dance, friendly greetings and simple games.
 -- Süren bir şey varsa yalnız "Stop". Taş kağıt makasta bir de seçim (ya da rastgele).
 local TOGETHER_ICON = { hug = "comehere", kiss = "thankyou", shake = "salute", bump = "thumbsup", secret = "clap",
     dance = "group", dance2 = "followbehind", dance3 = "group_green", free = "clap", sit = "sit_on",

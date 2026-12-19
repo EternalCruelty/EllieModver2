@@ -1,7 +1,7 @@
 name=Ellie Overhaul (for Girlfriend Mod)
 id=EllieOverhaul
-description=Turns the Girlfriend Mod companion into Ellie: new name, look and rewritten dialogue, plus an F5 window to switch dialogue source (shipped Ellie text, original text, or a local llama server) and a Wardrobe to dress her like the character-creation screen. Requires Girlfriend Mod (In the Spirit of Kate). Fan-made, unofficial.
+description=Turns the Girlfriend Mod companion into Ellie: new name, look and rewritten dialogue, plus an F5 window to switch dialogue source (shipped Ellie text or a local llama server) and a Wardrobe to dress her like the character-creation screen. Requires Girlfriend Mod (In the Spirit of Kate). Fan-made, unofficial.
 modversion=0.2.0
-versionMin=42.0.0
+versionMin=42.21
 require=\GirlfriendMod
 loadModAfter=\GirlfriendMod

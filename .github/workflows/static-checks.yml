@@ -1,0 +1,34 @@
+name: Static checks
+
+on:
+  push:
+    branches:
+      - main
+      - ellie-platonic-audit
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Lua 5.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+
+      - name: Check Lua syntax
+        shell: bash
+        run: |
+          find GirlfriendMod/42 'claude attempt/EllieOverhaul/Contents/mods/EllieOverhaul/42' -type f -name '*.lua' -print0 |
+            while IFS= read -r -d '' file; do
+              echo "Checking: $file"
+              luac5.1 -p "$file"
+            done
+
+      - name: Check Python bridge syntax
+        run: python3 -m py_compile 'claude attempt/EllieOverhaul/tools/ellie_llm_bridge.py'

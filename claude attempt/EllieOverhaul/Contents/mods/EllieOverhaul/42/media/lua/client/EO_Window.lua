@@ -1,7 +1,7 @@
 -- Ellie Overhaul: the F5 window.
 --   top:    LLM endpoint text box + Connect button + live status
 --   rule:   a horizontal rule (drawn line, not a tab or collapsible section)
---   bottom: choose which dialogue the companion uses (shipped Ellie text / original Emily text / local LLM)
+--   bottom: choose which dialogue the companion uses (shipped Ellie text / local LLM)
 -- Opens automatically when a game starts (can be switched off with the tick box) and on F5 (rebindable in
 -- Options > Mods > Ellie Overhaul).
 require "ISUI/ISCollapsableWindow"
@@ -22,15 +22,21 @@ local WIDTH = 540
 -- ---------------------------------------------------------------- options (keybind, debug flag)
 
 local keyOption
+local wardrobeKeyOption
 if PZAPI and PZAPI.ModOptions then
     local page = PZAPI.ModOptions:getOptions("EllieOverhaul") or PZAPI.ModOptions:create("EllieOverhaul", "Ellie Overhaul")
     keyOption = page:addKeyBind("dialogueWindow", "Dialogue / LLM window", Keyboard.KEY_F5)
+    wardrobeKeyOption = page:addKeyBind("wardrobeWindow", "Wardrobe window", Keyboard.KEY_F6)
     EO.debugOption = page:addTickBox("wardrobeDebug", "Wardrobe debug mode (unlock all clothing)", false,
         "Lets the Wardrobe offer every clothing item in the game. Also switches on automatically when the game runs in debug mode.")
 end
 
 function EO.windowKey()
     return keyOption and keyOption:getValue() or Keyboard.KEY_F5
+end
+
+function EO.wardrobeKey()
+    return wardrobeKeyOption and wardrobeKeyOption:getValue() or Keyboard.KEY_F6
 end
 
 -- ---------------------------------------------------------------- helpers
@@ -90,18 +96,18 @@ function Win:createChildren()
     self.hrY = y
     y = y + 2 + 14
 
-    -- bottom section: dialogue source
+    -- bottom section: dialogue source (Ellie pack or local LLM)
     self.sourceLabelY = y
     y = y + FH + 4
     self.combo = ISComboBox:new(PAD, y, innerW, ROW, self, Win.onCombo)
     self.combo:initialise()
     self:addChild(self.combo)
-    local selected = 1
-    for i, pack in ipairs(EO.Packs) do
+    -- Always open on the bundled dialogue first. The player can connect the bridge
+    -- whenever it is ready, then explicitly switch to Local LLM and Apply.
+    for _, pack in ipairs(EO.Packs) do
         self.combo:addOption(pack.label)
-        if pack.id == EO.mode then selected = i end
     end
-    self.combo.selected = selected
+    self.combo.selected = 1
     y = y + ROW + 6
     self.descY = y
     self.descLines = FH * 4 + 4
@@ -110,8 +116,8 @@ function Win:createChildren()
     self.startTick = ISTickBox:new(PAD, y, innerW, ROW, "", self, Win.onTick)
     self.startTick:initialise()
     self.startTick:instantiate()
-    self.startTick.selected[1] = LLM.cfg.showAtStart == "1"
     self.startTick:addOption("Show this window when a game starts")
+    self.startTick.selected[1] = LLM.cfg.showAtStart == "1"
     self:addChild(self.startTick)
     y = y + ROW + 10
 
