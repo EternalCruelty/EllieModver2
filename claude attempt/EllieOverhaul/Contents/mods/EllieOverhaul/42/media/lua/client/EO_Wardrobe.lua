@@ -485,18 +485,17 @@ function Win:onApply()
             if not item then
                 failed = failed + 1
             else
-                local before = #state.outfit
-                local ok = pcall(GF.gear.giveClothing, player, item)
-                local equipped = false
-                if ok then
-                    for i = before + 1, #(state.outfit or {}) do
-                        local e = state.outfit[i]
-                        if e and e.type == item:getFullType() and e.given then
-                            equipped = true
-                            break
-                        end
+                local function countGiven(fullType)
+                    local count = 0
+                    for _, e in ipairs(state.outfit or {}) do
+                        if e and e.type == fullType and e.given then count = count + 1 end
                     end
+                    return count
                 end
+                local fullType = item:getFullType()
+                local before = countGiven(fullType)
+                local ok = pcall(GF.gear.giveClothing, player, item)
+                local equipped = ok and countGiven(fullType) > before
                 if equipped then given = given + 1 else failed = failed + 1 end
             end
         end
