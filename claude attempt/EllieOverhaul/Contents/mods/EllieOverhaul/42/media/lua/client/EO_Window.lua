@@ -1,7 +1,7 @@
 -- Ellie Overhaul: the F5 window.
 --   top:    LLM endpoint text box + Connect button + live status
 --   rule:   a horizontal rule (drawn line, not a tab or collapsible section)
---   bottom: choose which dialogue the companion uses (shipped Ellie text / original Emily text / local LLM)
+--   bottom: choose which dialogue the companion uses (shipped Ellie text / local LLM)
 -- Opens automatically when a game starts (can be switched off with the tick box) and on F5 (rebindable in
 -- Options > Mods > Ellie Overhaul).
 require "ISUI/ISCollapsableWindow"
@@ -90,7 +90,7 @@ function Win:createChildren()
     self.hrY = y
     y = y + 2 + 14
 
-    -- bottom section: dialogue source
+    -- bottom section: dialogue source (Ellie pack or local LLM)
     self.sourceLabelY = y
     y = y + FH + 4
     self.combo = ISComboBox:new(PAD, y, innerW, ROW, self, Win.onCombo)
