@@ -55,8 +55,10 @@ transport until this JAR has been built and copied into the mod folder.
   `reasoning_effort=none` are used.
 - The UI's `local` model setting maps to the Aurum 4B model installed in the
   current development setup. An explicitly selected model is passed through.
-- Chat history is persisted separately by endpoint, model, and conversation ID
-  in `Zomboid/Lua/EllieLLM_chat_history_java.txt`.
+- Chat history is persisted by endpoint, model, and conversation ID in
+  `Zomboid/Lua/EllieLLM_chat_history_java.txt`. The previous Python bridge's
+  JSON history file is left untouched but is not imported by this first Java
+  transport version.
 - The Python bridge files are no longer read by the new Lua transport.
 
 ## Validation status
