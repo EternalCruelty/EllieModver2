@@ -20,8 +20,8 @@ performs HTTP work; Lua polls results on the game thread.
 
 ## Build requirements
 
-- JDK 17
-- Gradle 8.x
+- JDK 25
+- Gradle 9.1 or newer (Java 25 toolchain support)
 - The same ZombieBuddy 2.3.4 JAR used by the game
 - The Project Zomboid Java libraries for the installed Build 42 version (the
   Kahlua `LuaMethod` annotation is supplied by the game, not ZombieBuddy)
@@ -32,8 +32,10 @@ From PowerShell, in this directory:
 gradle build -PzombieBuddyJar="C:\Path\To\ZombieBuddy.jar" -PpzJavaDir="C:\Path\To\ProjectZomboid\java"
 ```
 
-The `pzJavaDir` directory must contain the game's Java JAR dependencies,
-including the Kahlua classes. The output is:
+The `pzJavaJar` argument can point directly to the supplied `projectzomboid.jar`.
+Alternatively, use `-PpzJavaDir` for a directory containing the game's Java JAR dependencies.
+The Java 25 compiler reads the game's version-69 classes; `--release 17` keeps the
+bridge output compatible with Java 17 bytecode. The output is:
 
 ```
 build/libs/EllieOverhaul.jar
