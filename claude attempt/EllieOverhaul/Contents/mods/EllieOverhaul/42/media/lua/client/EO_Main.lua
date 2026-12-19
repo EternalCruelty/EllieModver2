@@ -176,6 +176,7 @@ end)
 
 require "EO_LLM"
 require "EO_Window"
+require "EO_Chat"
 require "EO_Wardrobe"
 
 Events.OnGameStart.Add(function()
