@@ -10,6 +10,7 @@ Leave it running while you play. The mod's F5 window shows whether it can see th
 """
 import argparse
 import json
+import hashlib
 import os
 import sys
 import threading
@@ -19,6 +20,8 @@ import urllib.request
 from pathlib import Path
 
 CONFIG, STATUS, REQ, RESP = "EllieLLM_config.txt", "EllieLLM_status.txt", "EllieLLM_req.txt", "EllieLLM_resp.txt"
+CHAT_HISTORY = "EllieLLM_chat_history.json"
+MAX_CHAT_MESSAGES = 41  # system prompt plus the most recent 20 user/assistant pairs
 DEFAULT_ENDPOINT = "http://127.0.0.1:8080"
 
 
@@ -92,10 +95,10 @@ def check_server(base):
             return False, "", str(second or first).replace("\n", " ")[:120]
 
 
-def chat(base, model, system, user, max_tokens, temperature):
+def chat(base, model, messages, max_tokens, temperature):
     payload = {
         "model": model or "local",
-        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+        "messages": messages,
         "max_tokens": max_tokens,
         "temperature": temperature,
         "stream": False,
@@ -104,19 +107,50 @@ def chat(base, model, system, user, max_tokens, temperature):
     return j["choices"][0]["message"]["content"]
 
 
+def load_chat_history(path):
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+        return value if isinstance(value, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_chat_history(path, history):
+    write_atomic(path, json.dumps(history, ensure_ascii=False, separators=(",", ":")))
+
+
 def handle_request(lua_dir, req, cfg):
     rid = req.get("id", "")
     try:
         base = normalize(cfg.get("endpoint"))
-        text = chat(
-            base,
-            cfg.get("model", "local"),
-            unescape(req.get("system", "")),
-            unescape(req.get("user", "")),
-            int(float(req.get("max_tokens", "220"))),
-            float(req.get("temperature", "0.9")),
-        )
-        out = "id=%s\nok=1\ntext=%s\nend=1\n" % (rid, escape(text.strip()))
+        model = cfg.get("model", "local") or "local"
+        max_tokens = int(float(req.get("max_tokens", "220")))
+        temperature = float(req.get("temperature", "0.9"))
+
+        if req.get("chat") == "1":
+            # Same endpoint/model/conversation id reuses the saved conversation.
+            identity = "\n".join((base, model, req.get("conversation", "ellie-main")))
+            key = hashlib.sha256(identity.encode("utf-8")).hexdigest()
+            history_path = lua_dir / CHAT_HISTORY
+            history = load_chat_history(history_path)
+            messages = history.get(key)
+            if not isinstance(messages, list) or not messages or messages[0].get("role") != "system":
+                messages = [{"role": "system", "content": unescape(req.get("system", ""))}]
+            candidate = list(messages) + [{"role": "user", "content": unescape(req.get("user", ""))}]
+            answer = chat(base, model, candidate, max_tokens, temperature).strip()
+            candidate.append({"role": "assistant", "content": answer})
+            # Preserve the system instruction and cap the stored conversation at 20 recent pairs.
+            if len(candidate) > MAX_CHAT_MESSAGES:
+                candidate = [candidate[0]] + candidate[-(MAX_CHAT_MESSAGES - 1):]
+            history[key] = candidate
+            save_chat_history(history_path, history)
+            text_value = answer
+        else:
+            text_value = chat(base, model, [
+                {"role": "system", "content": unescape(req.get("system", ""))},
+                {"role": "user", "content": unescape(req.get("user", ""))},
+            ], max_tokens, temperature)
+        out = "id=%s\nok=1\ntext=%s\nend=1\n" % (rid, escape(text_value.strip()))
     except Exception as e:  # report every failure back to the game
         out = "id=%s\nok=0\nerror=%s\nend=1\n" % (rid, escape(str(e))[:200])
     write_atomic(lua_dir / RESP, out)
