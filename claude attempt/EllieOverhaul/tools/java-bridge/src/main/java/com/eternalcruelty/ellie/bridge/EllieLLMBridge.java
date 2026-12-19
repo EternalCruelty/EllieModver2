@@ -47,13 +47,19 @@ public final class EllieLLMBridge {
     @LuaMethod(name = "EllieLLMSubmit", global = true)
     public static boolean submit(String id, String endpoint, String model, String system,
                                  String user, String maxTokens, boolean chat, String conversation) {
-        if (blank(id) || blank(endpoint) || blank(model)) return false;
+        System.out.println("[EllieOverhaul][LLM] submit entered id=" + id
+                + " endpoint=" + endpoint + " model=" + model + " chat=" + chat);
+        if (blank(id) || blank(endpoint) || blank(model)) {
+            System.out.println("[EllieOverhaul][LLM] submit rejected: id, endpoint, or model is blank");
+            return false;
+        }
         // Preserve the previous bridge's 'local' auto-select behavior for the model installed by this setup.
         if ("local".equalsIgnoreCase(model)) model = "hf.co/2Beyes/Aurum-4B-Uncensored-GGUF:Q4_K_M";
         int tokenLimit;
         try {
             tokenLimit = Math.max(32, Math.min(4096, Integer.parseInt(maxTokens)));
         } catch (Exception ex) {
+            System.out.println("[EllieOverhaul][LLM] invalid maxTokens for id=" + id + ": " + safeMessage(ex));
             return false;
         }
 
@@ -78,34 +84,48 @@ public final class EllieLLMBridge {
                     .POST(HttpRequest.BodyPublishers.ofString(payload, StandardCharsets.UTF_8))
                     .build();
         } catch (Exception ex) {
+            System.out.println("[EllieOverhaul][LLM] invalid endpoint for id=" + id + ": " + safeMessage(ex));
             RESULTS.add(new Result(id, false, "Invalid endpoint: " + safeMessage(ex)));
             return true;
         }
 
         try {
+            System.out.println("[EllieOverhaul][LLM] HTTP request starting id=" + id
+                    + " url=" + request.uri());
             CompletableFuture<HttpResponse<String>> call = HTTP.sendAsync(
                     request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             call.orTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS).whenCompleteAsync((response, failure) -> {
                 if (failure != null) {
+                    System.out.println("[EllieOverhaul][LLM] HTTP request failed id=" + id
+                            + ": " + safeMessage(failure));
                     RESULTS.add(new Result(id, false, safeMessage(failure)));
                     return;
                 }
+                System.out.println("[EllieOverhaul][LLM] HTTP response id=" + id
+                        + " status=" + response.statusCode()
+                        + " bodyChars=" + (response.body() == null ? 0 : response.body().length()));
                 if (response.statusCode() < 200 || response.statusCode() >= 300) {
                     String detail = jsonString(response.body(), "message");
-                    RESULTS.add(new Result(id, false,
-                            blank(detail) ? "HTTP " + response.statusCode() : detail));
+                    String error = blank(detail) ? "HTTP " + response.statusCode() : detail;
+                    System.out.println("[EllieOverhaul][LLM] HTTP error id=" + id + ": " + error);
+                    RESULTS.add(new Result(id, false, error));
                     return;
                 }
                 String answer = completionText(response.body());
                 if (blank(answer)) {
+                    System.out.println("[EllieOverhaul][LLM] response parse failed or content empty id=" + id);
                     RESULTS.add(new Result(id, false, "Server returned no message content"));
                     return;
                 }
                 if (chat) appendHistory(key, safeSystem, safeUser, answer);
+                System.out.println("[EllieOverhaul][LLM] request succeeded id=" + id
+                        + " answerChars=" + answer.length());
                 RESULTS.add(new Result(id, true, answer));
             }, WORKERS);
             return true;
         } catch (Exception ex) {
+            System.out.println("[EllieOverhaul][LLM] request dispatch failed id=" + id
+                    + ": " + safeMessage(ex));
             RESULTS.add(new Result(id, false, safeMessage(ex)));
             return true;
         }
@@ -115,6 +135,8 @@ public final class EllieLLMBridge {
     public static String poll() {
         Result result = RESULTS.poll();
         if (result == null) return null;
+        System.out.println("[EllieOverhaul][LLM] poll delivering id=" + result.id()
+                + " ok=" + result.ok());
         return "id=" + escape(result.id()) + "\n"
                 + "ok=" + (result.ok() ? "1" : "0") + "\n"
                 + (result.ok() ? "text=" : "error=") + escape(result.value()) + "\nend=1";
