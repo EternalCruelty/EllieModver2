@@ -163,7 +163,7 @@ def handle_request(lua_dir, req, cfg):
     except Exception as e:  # report every failure back to the game
         out = "id=%s\nok=0\nerror=%s\nend=1\n" % (rid, escape(str(e))[:200])
     write_atomic(lua_dir / RESP, out)
-    if out.startswith("id=%s\\nok=1" % rid):
+    if out.startswith("id=%s\nok=1" % rid):
         print("[%s] Request %s completed successfully" % (time.strftime("%H:%M:%S"), rid), flush=True)
 
 
