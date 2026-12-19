@@ -30,14 +30,14 @@ the bundled Ellie dialogue is used instead. The game and bridge communicate thro
 in Zomboid/Lua; the bridge sends requests to the local server.
 
 WARDROBE
-Right-click near Ellie and choose Ellie: Wardrobe.
+Press F6 (rebindable in Options > Mods > Ellie Overhaul) to open the normal wardrobe. You can also right-click near Ellie and choose Ellie: Wardrobe.
 Normal mode: clothes and make-up from your inventory/bags and containers within 3 tiles
 of you or Ellie. Items are transferred from their source container when successfully equipped.
 Floor items are intentionally excluded because world-item transfer needs separate handling.
 Debug mode: all registered clothing items are listed; the mod creates new instances rather
 than consuming source items. Enable it in Options > Mods > Ellie Overhaul or use game debug mode.
 The window includes a rotating 3D preview, body slots, item list, texture variants and tint options.
-Apply outfits, reset the preview, or return items previously given to Ellie.
+Enter a preset name and use Save preset / Load preset to reuse outfits in future saves. Presets are stored in Zomboid/Lua, outside individual save folders. Apply outfits, reset the preview, or return items previously given to Ellie.
 
 LIMITATIONS / TESTING
 The mod depends on the original Girlfriend Mod framework and its Build 42 APIs.
