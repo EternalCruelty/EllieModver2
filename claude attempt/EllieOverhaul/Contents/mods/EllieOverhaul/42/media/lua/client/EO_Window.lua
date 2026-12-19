@@ -22,15 +22,21 @@ local WIDTH = 540
 -- ---------------------------------------------------------------- options (keybind, debug flag)
 
 local keyOption
+local wardrobeKeyOption
 if PZAPI and PZAPI.ModOptions then
     local page = PZAPI.ModOptions:getOptions("EllieOverhaul") or PZAPI.ModOptions:create("EllieOverhaul", "Ellie Overhaul")
     keyOption = page:addKeyBind("dialogueWindow", "Dialogue / LLM window", Keyboard.KEY_F5)
+    wardrobeKeyOption = page:addKeyBind("wardrobeWindow", "Wardrobe window", Keyboard.KEY_F6)
     EO.debugOption = page:addTickBox("wardrobeDebug", "Wardrobe debug mode (unlock all clothing)", false,
         "Lets the Wardrobe offer every clothing item in the game. Also switches on automatically when the game runs in debug mode.")
 end
 
 function EO.windowKey()
     return keyOption and keyOption:getValue() or Keyboard.KEY_F5
+end
+
+function EO.wardrobeKey()
+    return wardrobeKeyOption and wardrobeKeyOption:getValue() or Keyboard.KEY_F6
 end
 
 -- ---------------------------------------------------------------- helpers
