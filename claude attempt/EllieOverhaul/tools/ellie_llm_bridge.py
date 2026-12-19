@@ -151,10 +151,10 @@ def handle_request(lua_dir, req, cfg):
             save_chat_history(history_path, history)
             text_value = answer
         else:
-            text_value = chat(base, model, [
+            text_value = chat(base, request_model, [
                 {"role": "system", "content": unescape(req.get("system", ""))},
                 {"role": "user", "content": unescape(req.get("user", ""))},
-            ], request_model, max_tokens, temperature)
+            ], max_tokens, temperature)
         out = "id=%s\nok=1\ntext=%s\nend=1\n" % (rid, escape(text_value.strip()))
     except Exception as e:  # report every failure back to the game
         out = "id=%s\nok=0\nerror=%s\nend=1\n" % (rid, escape(str(e))[:200])
