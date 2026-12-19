@@ -75,8 +75,12 @@ def normalize(endpoint):
 def http(method, url, body=None, timeout=5):
     data = json.dumps(body).encode("utf-8") if body is not None else None
     req = urllib.request.Request(url, data=data, method=method, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode("utf-8", errors="replace")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", errors="replace")
+        raise RuntimeError("HTTP %s from Ollama: %s" % (e.code, detail[:500])) from e
 
 
 def check_server(base):
@@ -103,7 +107,7 @@ def chat(base, model, messages, max_tokens, temperature):
         "temperature": temperature,
         "stream": False,
     }
-    j = json.loads(http("POST", base + "/v1/chat/completions", payload, timeout=120))
+    j = json.loads(http("POST", base + "/v1/chat/completions", payload, timeout=300))
     return j["choices"][0]["message"]["content"]
 
 
@@ -159,6 +163,8 @@ def handle_request(lua_dir, req, cfg):
     except Exception as e:  # report every failure back to the game
         out = "id=%s\nok=0\nerror=%s\nend=1\n" % (rid, escape(str(e))[:200])
     write_atomic(lua_dir / RESP, out)
+    if out.startswith("id=%s\\nok=1" % rid):
+        print("[%s] Request %s completed successfully" % (time.strftime("%H:%M:%S"), rid), flush=True)
 
 
 def main():
@@ -168,7 +174,7 @@ def main():
     args = ap.parse_args()
     lua_dir = Path(args.dir)
     lua_dir.mkdir(parents=True, exist_ok=True)
-    print("Ellie LLM bridge running. Watching", lua_dir)
+    print("Ellie LLM bridge running. Watching", lua_dir, flush=True)
 
     beat, last_check, last_endpoint = 0, 0.0, None
     connected, model, error = False, "", ""
@@ -183,19 +189,26 @@ def main():
             connected, model, error = check_server(normalize(raw_endpoint))
             last_endpoint, last_check = raw_endpoint, now
             print("[%s] %s -> %s %s" % (time.strftime("%H:%M:%S"), normalize(raw_endpoint),
-                  "connected" if connected else "UNREACHABLE", model or error))
+                  "connected" if connected else "UNREACHABLE", model or error), flush=True)
             last_status = 0.0  # publish right away
 
         req = read_kv(lua_dir / REQ)
         if req.get("end") == "1" and req.get("id") and req["id"] != last_req and not busy.is_set():
             last_req = req["id"]
             busy.set()
+            print("[%s] Received request %s (chat=%s, model=%s)" % (
+                time.strftime("%H:%M:%S"), req["id"], req.get("chat", "0"), cfg.get("model", "local")), flush=True)
 
             def work(r=req, c=dict(cfg)):
                 c["detected_model"] = model
+                started = time.monotonic()
                 try:
                     handle_request(lua_dir, r, c)
+                except Exception as e:
+                    print("[%s] Unexpected worker error for %s: %s" % (time.strftime("%H:%M:%S"), r.get("id", "?"), e), flush=True)
                 finally:
+                    print("[%s] Request %s finished in %.1f seconds" % (
+                        time.strftime("%H:%M:%S"), r.get("id", "?"), time.monotonic() - started), flush=True)
                     busy.clear()
 
             threading.Thread(target=work, daemon=True).start()
