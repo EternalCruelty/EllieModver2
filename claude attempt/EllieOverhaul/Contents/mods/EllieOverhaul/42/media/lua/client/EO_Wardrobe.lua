@@ -13,6 +13,7 @@ require "ISUI/ISUI3DModel"
 require "ISUI/ISScrollingListBox"
 require "ISUI/ISComboBox"
 require "ISUI/ISButton"
+require "ISUI/ISTextEntryBox"
 require "WP_Companion"
 require "WP_CompanionGear"
 require "WP_CompanionStyle"
@@ -75,6 +76,87 @@ local function slotLabel(key)
     s = string.gsub(s, "(%l)(%u)", "%1 %2")
     if isMakeup(key) then s = "Make-up: " .. string.gsub(s, "[Mm]ake ?[Uu]p ?", "") end
     return s
+end
+
+-- Presets live in Zomboid/Lua, outside the active save, so they survive new worlds.
+local PRESET_FILE = "EllieWardrobePresets.txt"
+
+local function presetName(value)
+    value = tostring(value or "")
+    value = string.gsub(value, "[^%w _%-]", "")
+    value = string.gsub(value, "^%s+", "")
+    value = string.gsub(value, "%s+$", "")
+    return string.sub(value, 1, 40)
+end
+
+local function readPresets()
+    local presets = {}
+    local reader = getFileReader(PRESET_FILE, false)
+    if not reader then return presets end
+    local line = reader:readLine()
+    while line do
+        local name, data = string.match(line, "^([^|]+)|(.+)$")
+        if name and data then presets[name] = data end
+        line = reader:readLine()
+    end
+    reader:close()
+    return presets
+end
+
+local function writePresets(presets)
+    local names = {}
+    for name in pairs(presets) do table.insert(names, name) end
+    table.sort(names)
+    local writer = getFileWriter(PRESET_FILE, true, false)
+    if not writer then return false end
+    for _, name in ipairs(names) do
+        writer:write(name .. "|" .. presets[name] .. "\n")
+    end
+    writer:close()
+    return true
+end
+
+local function encodeSlots(slots)
+    local records = {}
+    for _, slot in pairs(slots or {}) do
+        local fullType = slot.cand and slot.cand.fullType or (slot.entry and slot.entry.type)
+        if fullType and fullType ~= "" then
+            local tex = slot.entry and slot.entry.tex
+            local tint = slot.entry and slot.entry.tint
+            table.insert(records, table.concat({
+                tostring(fullType), tostring(tex == nil and "" or tex),
+                tostring(tint and tint[1] or ""), tostring(tint and tint[2] or ""),
+                tostring(tint and tint[3] or "")
+            }, ","))
+        end
+    end
+    table.sort(records)
+    return table.concat(records, ";")
+end
+
+local function decodeSlots(data)
+    local slots = {}
+    local manager = getScriptManager()
+    for record in string.gmatch(data or "", "[^;]+") do
+        local fullType, tex, red, green, blue = string.match(record, "^([^,]+),([^,]*),([^,]*),([^,]*),([^,]*)$")
+        if fullType then
+            local script = manager:getItem(fullType)
+            if script and script:getItemType() == ItemType.CLOTHING then
+                local key = slotKey(script)
+                if key then
+                    local tint
+                    if red ~= "" and green ~= "" and blue ~= "" then
+                        tint = { tonumber(red), tonumber(green), tonumber(blue) }
+                    end
+                    local name = tostring(script:getDisplayName() or fullType)
+                    local cand = { fullType = fullType, name = name, key = key, source = "preset" }
+                    slots[key] = { cand = cand, entry = { type = fullType,
+                        tex = tex ~= "" and tonumber(tex) or nil, tint = tint }, name = name }
+                end
+            end
+        end
+    end
+    return slots
 end
 
 -- ---------------------------------------------------------------- candidates (normal mode)
@@ -317,7 +399,7 @@ function Win:createChildren()
     local itemsX = x0 + CAT_W + PAD
     local itemsW = self.width - itemsX - PAD
     local pickerH = ROW * 2 + 12 + FH
-    local listsH = self.height - listsTop - PAD * 2 - ROW * 2 - pickerH - 8
+    local listsH = self.height - listsTop - PAD * 2 - ROW * 3 - pickerH - 14
     self.catList = newList(self, x0, listsTop, CAT_W, listsH)
     self.catList:setOnMouseDownFunction(self, Win.onCategory)
     self.itemList = newList(self, itemsX, listsTop, itemsW, listsH)
@@ -344,6 +426,18 @@ function Win:createChildren()
     self.closeBtn = newButton(self, "Close", Win.onCloseBtn, x0 + (bw + PAD) * 2, by - ROW - 6, bw)
     self.styleBtn = newButton(self, "Hair / skin / name...", Win.onStyle, x0, by, bw + PAD + bw)
     self.returnBtn = newButton(self, "Return my clothes", Win.onReturn, x0 + (bw + PAD) * 2, by, bw)
+
+    local presetY = by - ROW * 2 - 12
+    local presetInputW = math.floor((self.width - x0 - PAD * 3) * 0.58)
+    self.presetName = ISTextEntryBox:new("", x0, presetY, presetInputW, ROW)
+    self.presetName:initialise()
+    self.presetName:instantiate()
+    self:addChild(self.presetName)
+    local presetButtonW = math.floor((self.width - x0 - PAD * 3 - presetInputW) / 2)
+    self.savePresetBtn = newButton(self, "Save preset", Win.onSavePreset,
+        x0 + presetInputW + PAD, presetY, presetButtonW)
+    self.loadPresetBtn = newButton(self, "Load preset", Win.onLoadPreset,
+        x0 + presetInputW + PAD + presetButtonW + PAD, presetY, presetButtonW)
 
     self:loadData()
     self:refreshModel()
@@ -469,6 +563,45 @@ end
 function Win:onReset()
     self:loadData()
     self:refreshModel()
+end
+
+function Win:onSavePreset()
+    local name = presetName(self.presetName:getText())
+    if name == "" then
+        print("[EllieOverhaul] enter a preset name first")
+        return
+    end
+    local data = encodeSlots(self.slots)
+    if data == "" then
+        print("[EllieOverhaul] no clothing selected to save")
+        return
+    end
+    local presets = readPresets()
+    presets[name] = data
+    if writePresets(presets) then
+        print("[EllieOverhaul] saved wardrobe preset: " .. name)
+        pcall(function() HaloTextHelper.addText(self.player, "Saved preset: " .. name) end)
+    else
+        print("[EllieOverhaul] could not write wardrobe preset file")
+    end
+end
+
+function Win:onLoadPreset()
+    local name = presetName(self.presetName:getText())
+    local data = readPresets()[name]
+    if not data then
+        print("[EllieOverhaul] wardrobe preset not found: " .. name)
+        return
+    end
+    local loaded = decodeSlots(data)
+    if not next(loaded) then
+        print("[EllieOverhaul] wardrobe preset contains no currently available clothing: " .. name)
+        return
+    end
+    self.slots = loaded
+    self:refreshModel()
+    print("[EllieOverhaul] loaded wardrobe preset: " .. name)
+    pcall(function() HaloTextHelper.addText(self.player, "Loaded preset: " .. name) end)
 end
 
 function Win:onApply()
