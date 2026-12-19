@@ -72,10 +72,9 @@ T.KINDS = {
                chat = "TogBed" },
 }
 -- Menü: Interact > grup > tür (taş kağıt makasta bir de seçim).
+-- Only non-intimate, age-appropriate social activities are exposed.
 T.MENU = {
-    { "love", { "hug", "kiss" }, "thankyou" },
     { "dance", { "dance", "dance2", "dance3", "free" }, "group" },
-    { "relax", { "sit", "lapYou", "lapHer", "massageHer", "massageYou", "bed" }, "sit_on" },
     { "greet", { "shake", "bump", "secret" }, "wavehello" },
     { "game", { "rps" }, "thumbsup" },
 }
@@ -643,6 +642,13 @@ end
 -- ---------------------------------------------------------------- başlat / bitir
 -- Başlat: menüden. opt: taş kağıt makasta senin seçimin (yoksa rastgele). true dönerse başladı.
 function T.start(player, kind, opt)
+    -- Defense in depth: callers cannot start hidden intimate animations directly.
+    local allowed = { dance = true, dance2 = true, dance3 = true, free = true,
+        shake = true, bump = true, secret = true, rps = true }
+    if not allowed[kind] then
+        if player then note(player, "That interaction is disabled for this companion.") end
+        return false
+    end
     local why = T.problem(player, kind)
     if why then
         note(player, why)
