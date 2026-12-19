@@ -307,12 +307,12 @@ end
 -- Model output -> list of { who = "E"|"P", text = ... }, or nil if unusable.
 local function parseExchange(text)
     local out, hasEllie = {}, false
-    for line in string.gmatch(text or "", "[^\\r\\n]+") do
+    for line in string.gmatch(text or "", "[^\r\n]+") do
         local who, body = string.match(line, "^%s*([EePp]):%s*(.+)$")
         if who then
             body = string.gsub(body, "%*[^%*]*%*", "")
-            body = string.gsub(body, "^[%s\\"]+", "")
-            body = string.gsub(body, "[%s\\"]+$", "")
+            body = string.gsub(body, "^[%s\"]+", "")
+            body = string.gsub(body, "[%s\"]+$", "")
             if body ~= "" and not isSafeLine(body) then return nil end
             body = string.sub(body, 1, 100)
             if body ~= "" then
