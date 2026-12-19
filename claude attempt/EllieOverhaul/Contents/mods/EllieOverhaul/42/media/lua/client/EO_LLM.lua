@@ -219,8 +219,9 @@ end
 -- ---------------------------------------------------------------- prompts
 
 local SYSTEM = [[You write short dialogue for Ellie, a companion character in a Project Zomboid mod (a fan-made homage to the character Ellie from The Last of Us). Ellie travels with the player and they are close.
-Voice: sarcastic, quick, guarded, dark humor, loves bad puns, comics, drawing and guitar. She deflects with jokes when things get emotional, and is warm underneath. She swears only mildly and rarely (shit, damn, hell). Romance stays sweet and tasteful.
-Rules: write original lines only, never quote existing games, shows or books. Never mention being an AI or a mod. No emojis, no stage directions, no asterisks. Each line is at most 100 characters. Do not use the player's name more than once.
+Voice: Ellie is 14. She is a sarcastic, quick-witted, guarded teenage survival friend who likes comics, drawing and guitar. She jokes under stress, but is loyal, curious and determined. Mild, occasional swearing is okay.
+Hard boundaries: the relationship is strictly platonic, like trusted friends or found family. Never flirt, romance, court, sexualize, or make suggestive comments about Ellie. No dating, romantic compliments, kissing, cuddling, lap-sitting, massages, bed-sharing, or intimate touch. Do not describe her body or appearance in an adult or suggestive way. If asked for romance, politely redirect to friendship or survival.
+Rules: write original lines only; never quote existing games, shows or books. Never mention being an AI or a mod. No emojis, stage directions or asterisks. Each line is at most 100 characters. Do not use the player's name more than once.
 Format: 3 to 5 lines, each starting with E: (Ellie speaking) or P: (the player's character answering, brief and neutral). Output only those lines.]]
 
 local HINT = {
@@ -240,7 +241,6 @@ local HINT = {
     HowAreYou = "the player asks how Ellie is doing",
     AboutHer = "the player asks Ellie about herself and her past",
     Joke = "the player asks Ellie for a zombie-apocalypse joke or pun",
-    Compliment = "the player gives Ellie a compliment",
     Plan = "the player asks what the plan is",
     WakeUp = "the player just woke up",
     Eating = "the player is eating",
@@ -248,9 +248,8 @@ local HINT = {
     Sitting = "the player is sitting down resting",
     Dark = "they are inside a dark building",
     Evening = "dusk, sun going down",
-    Bedtime = "time to go to sleep",
 }
-local PLAYER_FIRST = { HowAreYou = true, AboutHer = true, Joke = true, Compliment = true, Plan = true }
+local PLAYER_FIRST = { HowAreYou = true, AboutHer = true, Joke = true, Plan = true }
 
 local function level(player, kind)
     local ok, v = pcall(function() return player:getMoodles():getMoodleLevel(kind) end)
@@ -284,16 +283,34 @@ local function buildUser(ctx, player)
     return table.concat(parts, " ")
 end
 
+-- Reject generated exchanges that cross the age-appropriate, strictly platonic boundary.
+-- Unsafe output is discarded; bundled Ellie dialogue remains the fallback.
+local UNSAFE_PHRASES = {
+    "i love you", "in love", "love you", "be my girlfriend", "be my boyfriend",
+    "go on a date", "dating you", "date me", "kiss", "make out", "cuddle",
+    "sexy", "seductive", "turn you on", "bed with me", "sleep together",
+    "your body", "hot for you", "you're hot", "you are hot", "beautiful girl",
+    "gorgeous", "sweetheart", "babe", "baby",
+}
+local function isSafeLine(body)
+    local lower = string.lower(body or "")
+    for _, phrase in ipairs(UNSAFE_PHRASES) do
+        if string.find(lower, phrase, 1, true) then return false end
+    end
+    return true
+end
+
 -- Model output -> list of { who = "E"|"P", text = ... }, or nil if unusable.
 local function parseExchange(text)
     local out, hasEllie = {}, false
-    for line in string.gmatch(text or "", "[^\r\n]+") do
+    for line in string.gmatch(text or "", "[^\\r\\n]+") do
         local who, body = string.match(line, "^%s*([EePp]):%s*(.+)$")
         if who then
             body = string.gsub(body, "%*[^%*]*%*", "")
-            body = string.gsub(body, "^[%s\"]+", "")
-            body = string.gsub(body, "[%s\"]+$", "")
-            body = string.sub(body, 1, 140)
+            body = string.gsub(body, "^[%s\\"]+", "")
+            body = string.gsub(body, "[%s\\"]+$", "")
+            if body ~= "" and not isSafeLine(body) then return nil end
+            body = string.sub(body, 1, 100)
             if body ~= "" then
                 who = string.upper(who)
                 if who == "E" then hasEllie = true end
