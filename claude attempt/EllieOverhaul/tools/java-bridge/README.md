@@ -1,40 +1,67 @@
-# Ellie Overhaul Java transport
+# Ellie Overhaul — ZombieBuddy Java transport
 
-This is the ZombieBuddy-backed replacement for the Python/file-based Ollama bridge.
+This replaces the Python file-polling HTTP bridge with an asynchronous Java HTTP client exposed to Lua by ZombieBuddy.
 
-## Requirements
+## Verified against the supplied ZombieBuddy JAR
 
-- Project Zomboid Build 42
-- Java 25 JDK
-- ZombieBuddy 3.x
-- Gradle
-- The local Project Zomboid Java directory and the installed ZombieBuddy JAR
+The implementation targets ZombieBuddy **2.3.4**. Its loader requires these entries in the versioned mod's `mod.info`:
 
-## Build
-
-From this directory, run PowerShell:
-
-```powershell
-$env:JAVA_HOME = "C:\Path\To\JDK-25"
-gradle build -PzombieBuddyJar="C:\Path\To\ZombieBuddy.jar" -PpzJavaDir="C:\Path\To\ProjectZomboid\Contents\Java"
+```ini
+require=\GirlfriendMod,\ZombieBuddy
+loadModAfter=\GirlfriendMod,\ZombieBuddy
+javaJarFile=media/java/client/EllieOverhaul.jar
+javaPkgName=com.eternalcruelty.ellie.bridge
+zbVersionMin=2.3.4
 ```
 
-The output is `build/libs/EllieOverhaul.jar`. Copy it to the Ellie mod's
-`42/media/java/EllieOverhaul.jar`.
+The Java class is annotated with `@Exposer.LuaClass` and exposes `EllieLLMSubmit`,
+`EllieLLMPoll`, and `EllieLLMAvailable` as Lua globals. The worker thread only
+performs HTTP work; Lua polls results on the game thread.
 
-The Java API exposes these global Lua functions through ZombieBuddy:
+## Build requirements
 
-- `EllieLLMAvailable()`
-- `EllieLLMSubmit(id, endpoint, model, system, user, maxTokens)`
-- `EllieLLMPoll()`
+- JDK 17
+- Gradle 8.x
+- The same ZombieBuddy 2.3.4 JAR used by the game
+- The Project Zomboid Java libraries for the installed Build 42 version (the
+  Kahlua `LuaMethod` annotation is supplied by the game, not ZombieBuddy)
 
-`EllieLLMSubmit` starts an asynchronous request to
-`{endpoint}/v1/chat/completions`. The Java worker never calls Lua or game UI
-code. Lua polls `EllieLLMPoll` on `Events.OnTick` and handles the result there.
+From PowerShell, in this directory:
 
-## Important
+```powershell
+gradle build -PzombieBuddyJar="C:\Path\To\ZombieBuddy.jar" -PpzJavaDir="C:\Path\To\ProjectZomboid\java"
+```
 
-The JAR must be built and installed before adding `javaJarFile` to the shipped
-`mod.info`. This source project does not include ZombieBuddy or Project
-Zomboid binaries. The bridge has not yet been validated inside the game; test
-with a backup save before replacing the current Python bridge.
+The `pzJavaDir` directory must contain the game's Java JAR dependencies,
+including the Kahlua classes. The output is:
+
+```
+build/libs/EllieOverhaul.jar
+```
+
+Copy that file to:
+
+```
+Contents/mods/EllieOverhaul/42/media/java/client/EllieOverhaul.jar
+```
+
+The matching `mod.info` entries are already committed. Do not enable the new
+transport until this JAR has been built and copied into the mod folder.
+
+## Runtime behavior
+
+- Requests use `{endpoint}/v1/chat/completions`.
+- `stream=false`, temperature 0.9, a 300-second request timeout, and
+  `reasoning_effort=none` are used.
+- The UI's `local` model setting maps to the Aurum 4B model installed in the
+  current development setup. An explicitly selected model is passed through.
+- Chat history is persisted separately by endpoint, model, and conversation ID
+  in `Zomboid/Lua/EllieLLM_chat_history_java.txt`.
+- The Python bridge files are no longer read by the new Lua transport.
+
+## Validation status
+
+The source and mod metadata are committed, but a final JAR has not yet been
+built because the Project Zomboid Java/Kahlua libraries were not included with
+the uploaded ZombieBuddy JAR. The game has not been launched for an integration
+test. Keep a backup of the save before first testing.
