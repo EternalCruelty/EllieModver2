@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>WP_CompCraft</m_Name>
+	<m_AnimName>Bob_IdleCraftTyingMid</m_AnimName>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_ConditionPriority>20</m_ConditionPriority>
+	<m_Conditions x_name="95855c8d-db60-43c2-a077-f39b1b70068c">
+		<m_Name>WPCompanion</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="35bfc5de-4ccb-4e46-ab84-e84318795c7a">
+		<m_Name>WPPose</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>craft</m_Value>
+	</m_Conditions>
+</animNode>

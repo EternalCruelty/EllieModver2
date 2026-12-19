@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>WP_CompRun</m_Name>
+	<m_AnimName>Bob_Run</m_AnimName>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_SpeedScale>1.04</m_SpeedScale>
+	<m_ConditionPriority>20</m_ConditionPriority>
+	<m_Conditions x_name="7370b83f-5b8b-4e39-8462-6f205beef96b">
+		<m_Name>WPCompanion</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="d5f9bee0-b301-4a43-850a-09c250e0cf44">
+		<m_Name>WPGait</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>run</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="9786cdcc-a193-4d23-8cf0-dc67d154e7ed">
+		<m_Name>bMoving</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+</animNode>

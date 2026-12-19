@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>WP_CompRead</m_Name>
+	<m_AnimName>Bob_IdleReadBook</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_BlendTime>0.30</m_BlendTime>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_ConditionPriority>20</m_ConditionPriority>
+	<m_Conditions x_name="89c5429e-8541-4e7f-bbb2-dd2c28414be4">
+		<m_Name>WPCompanion</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="c7fda8cc-1c30-4631-a9bc-1eb40eab34f1">
+		<m_Name>WPPose</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>read</m_Value>
+	</m_Conditions>
+</animNode>

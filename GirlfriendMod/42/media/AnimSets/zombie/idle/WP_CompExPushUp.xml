@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>WP_CompExPushUp</m_Name>
+	<m_AnimName>Bob_PushUp_Loop</m_AnimName>
+	<m_Looped>true</m_Looped>
+	<m_BlendTime>0.15</m_BlendTime>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_ConditionPriority>20</m_ConditionPriority>
+	<m_Conditions x_name="379e3505-ea3b-4867-bbda-8d31a4f26084">
+		<m_Name>WPCompanion</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="928dc64b-06bc-48c7-a329-77e2753d87b8">
+		<m_Name>WPPose</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>ex_pushup</m_Value>
+	</m_Conditions>
+</animNode>

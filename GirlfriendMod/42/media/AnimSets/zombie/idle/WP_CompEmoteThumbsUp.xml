@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>WP_CompEmoteThumbsUp</m_Name>
+	<m_AnimName>Bob_EmoteThumbsUp</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.40</m_BlendTime>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_ConditionPriority>20</m_ConditionPriority>
+	<m_Conditions x_name="326d1354-defc-4361-8a67-3d301cf7f694">
+		<m_Name>WPCompanion</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="68aab953-3d6d-4d0a-b776-51271d3149e6">
+		<m_Name>WPPose</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>e_ThumbsUp</m_Value>
+	</m_Conditions>
+</animNode>

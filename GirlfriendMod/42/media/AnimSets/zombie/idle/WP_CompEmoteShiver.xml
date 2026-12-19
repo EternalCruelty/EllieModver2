@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>WP_CompEmoteShiver</m_Name>
+	<m_AnimName>Bob_EmoteShiver</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.40</m_BlendTime>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_ConditionPriority>20</m_ConditionPriority>
+	<m_Conditions x_name="11153a6a-be99-4b84-855e-586e8e7e1059">
+		<m_Name>WPCompanion</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="2b793cf6-0d99-4d03-8d29-971205c3ce13">
+		<m_Name>WPPose</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>e_Shiver</m_Value>
+	</m_Conditions>
+</animNode>

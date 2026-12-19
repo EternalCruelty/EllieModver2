@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>WP_CompStaggerForward</m_Name>
+	<m_AnimName>Bob_StaggerForward</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_DeferredBoneName>Bip01</m_DeferredBoneName>
+	<m_deferredBoneAxis>Z</m_deferredBoneAxis>
+	<m_SpeedScale>1.00</m_SpeedScale>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_ConditionPriority>21</m_ConditionPriority>
+	<m_Conditions x_name="1fa39bfb-33e1-457b-a92f-cbde28946f74">
+		<m_Name>WPCompanion</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Conditions x_name="eed0dc76-3bf6-4ade-9d60-49672dcaeb07">
+		<m_Name>playerattackposition</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>BEHIND</m_Value>
+	</m_Conditions>
+	<m_Events x_name="06fdc6d5-003e-4337-a286-5fdd3b484ef4">
+		<m_EventName>SetState</m_EventName>
+		<m_Time>Start</m_Time>
+		<m_ParameterValue></m_ParameterValue>
+	</m_Events>
+</animNode>

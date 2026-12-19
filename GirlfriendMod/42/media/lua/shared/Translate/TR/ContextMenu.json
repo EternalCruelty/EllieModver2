@@ -1,0 +1,11 @@
+{
+    "ContextMenu_WP_GF_Talk": "Konuş",
+    "ContextMenu_WP_GF_Follow": "Beni takip et",
+    "ContextMenu_WP_GF_Wait": "Burada bekle",
+    "ContextMenu_WP_GF_Home": "Burayı ev yap, burada kal",
+    "ContextMenu_WP_GF_GiveWeapon": "Silah ver",
+    "ContextMenu_WP_GF_TakeWeapon": "Geri al: %1",
+    "ContextMenu_WP_GF_GiveArrows": "Ok ver (%1)",
+    "ContextMenu_WP_GF_Reset": "Sıfırla (takılırsa)",
+    "ContextMenu_WP_GF_GoHome": "Eve dön"
+}

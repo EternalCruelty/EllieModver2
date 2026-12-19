@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animNode>
+	<m_Name>WP_CompGetUpBack</m_Name>
+	<m_AnimName>Bob_GetUp_Back</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_EarlyTransitionOut>true</m_EarlyTransitionOut>
+	<m_SpeedScale>1.12</m_SpeedScale>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_ConditionPriority>20</m_ConditionPriority>
+	<m_Conditions x_name="8ef3c343-ef11-4a89-a570-4b0cb86e2023">
+		<m_Name>WPCompanion</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Events x_name="2411bc25-e58a-4a1b-acf4-ce1ead4fa87e">
+		<m_EventName>IsAlmostUp</m_EventName>
+		<m_TimePc>0.5</m_TimePc>
+		<m_ParameterValue></m_ParameterValue>
+	</m_Events>
+	<m_Events x_name="367bff4d-65da-4d16-a2f9-9899f587820a">
+		<m_EventName>SetOnFloor</m_EventName>
+		<m_TimePc>0.5</m_TimePc>
+		<m_ParameterValue>false</m_ParameterValue>
+	</m_Events>
+</animNode>

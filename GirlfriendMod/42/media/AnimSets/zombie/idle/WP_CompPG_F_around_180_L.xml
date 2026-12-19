@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Animation by BostonTee (PZ Relationship, used with permission): https://steamcommunity.com/sharedfiles/filedetails/?id=3820590495 -->
+<animNode>
+	<m_Name>WP_CompPG_F_around_180_L</m_Name>
+	<m_AnimName>Bob_WPGF_F_around_180_L</m_AnimName>
+	<m_Looped>false</m_Looped>
+	<m_BlendTime>0.20</m_BlendTime>
+	<m_SpeedScale>1.89</m_SpeedScale>
+	<m_SyncTrackingEnabled>false</m_SyncTrackingEnabled>
+	<m_ConditionPriority>20</m_ConditionPriority>
+	<m_Conditions>
+		<m_Name>WPCompanion</m_Name>
+		<m_Type>BOOL</m_Type>
+		<m_Value>true</m_Value>
+	</m_Conditions>
+	<m_Conditions>
+		<m_Name>WPPose</m_Name>
+		<m_Type>STRING</m_Type>
+		<m_Value>pg_F_around_180_L</m_Value>
+	</m_Conditions>
+</animNode>

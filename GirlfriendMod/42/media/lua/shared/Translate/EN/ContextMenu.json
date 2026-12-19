@@ -1,0 +1,11 @@
+{
+    "ContextMenu_WP_GF_Talk": "Talk",
+    "ContextMenu_WP_GF_Follow": "Follow me",
+    "ContextMenu_WP_GF_Wait": "Wait here",
+    "ContextMenu_WP_GF_Home": "Make this home, stay here",
+    "ContextMenu_WP_GF_GiveWeapon": "Give weapon",
+    "ContextMenu_WP_GF_TakeWeapon": "Take back: %1",
+    "ContextMenu_WP_GF_GiveArrows": "Give arrows (%1)",
+    "ContextMenu_WP_GF_Reset": "Reset (if she gets stuck)",
+    "ContextMenu_WP_GF_GoHome": "Go back home"
+}

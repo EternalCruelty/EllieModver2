@@ -1,0 +1,63 @@
+VERSION = 1,
+
+option GirlfriendMod.Gender
+{
+    type = enum, numValues = 2, default = 1,
+    page = GirlfriendMod, translation = GF_Gender,
+    valueTranslation = GF_Gender,
+}
+
+option GirlfriendMod.Name
+{
+    type = string, default = Emily,
+    page = GirlfriendMod, translation = GF_Name,
+}
+
+option GirlfriendMod.Hair
+{
+    type = enum, numValues = 44, default = 1,
+    page = GirlfriendMod, translation = GF_Hair,
+    valueTranslation = GF_Hair,
+}
+
+option GirlfriendMod.Outfit
+{
+    type = enum, numValues = 30, default = 1,
+    page = GirlfriendMod, translation = GF_Outfit,
+    valueTranslation = GF_Outfit,
+}
+
+option GirlfriendMod.MaleHair
+{
+    type = enum, numValues = 37, default = 1,
+    page = GirlfriendMod, translation = GF_MaleHair,
+    valueTranslation = GF_MaleHair,
+}
+
+option GirlfriendMod.Beard
+{
+    type = enum, numValues = 10, default = 1,
+    page = GirlfriendMod, translation = GF_Beard,
+    valueTranslation = GF_Beard,
+}
+
+option GirlfriendMod.MaleOutfit
+{
+    type = enum, numValues = 30, default = 1,
+    page = GirlfriendMod, translation = GF_MaleOutfit,
+    valueTranslation = GF_MaleOutfit,
+}
+
+option GirlfriendMod.HairColor
+{
+    type = enum, numValues = 13, default = 1,
+    page = GirlfriendMod, translation = GF_HairColor,
+    valueTranslation = GF_HairColor,
+}
+
+option GirlfriendMod.Skin
+{
+    type = enum, numValues = 5, default = 1,
+    page = GirlfriendMod, translation = GF_Skin,
+    valueTranslation = GF_Skin,
+}

@@ -1,0 +1,149 @@
+module WP
+{
+    imports { Base }
+
+    /* Emily'nin uğraşlarda elinde tuttuğu eşyalar. Oyun zombinin elinde yalnız silahların modelini çizdiği için
+       hepsi silah türünde (vuruş değerleri boş). Dağıtımda yok, oyuncuya verilmez.
+       Silahın elde çizilen modeli WeaponSprite'tan gelir (StaticModel'e bakılmaz); WeaponSprite olmazsa oyun
+       her karede hata verip donuyordu. */
+
+    /* örgü örerken şiş+yün (oyunun örgü işlemindeki el modeli) */
+    item KnittingProp
+    {
+        DisplayCategory = Junk,
+        ItemType = base:weapon,
+        Weight = 0.1,
+        Icon = KnittingNeedles,
+        StaticModel = CraftingKnitting_Prop,
+        WeaponSprite = CraftingKnitting_Prop,
+        WorldStaticModel = KnittingNeedles,
+        Categories = base:improvised,
+        ConditionMax = 1,
+        MinDamage = 0,
+        MaxDamage = 0,
+        MinRange = 0.61,
+        MaxRange = 0.8,
+        MinAngle = 0.65,
+        SwingAnim = Stab,
+        IdleAnim = Idle_Weapon2,
+        RunAnim = Run_Weapon2,
+        KnockBackOnNoDeath = false,
+        KnockdownMod = 0.0,
+        PushBackMod = 0.0,
+        TreeDamage = 0,
+        DoorDamage = 0,
+        Tags = base:nomaintenancexp,
+    }
+
+    /* okurken kitap */
+    item BookProp
+    {
+        DisplayCategory = Junk,
+        ItemType = base:weapon,
+        Weight = 0.1,
+        Icon = Book,
+        StaticModel = Book,
+        WeaponSprite = Book,
+        WorldStaticModel = BookClosedGround,
+        Categories = base:improvised,
+        ConditionMax = 1,
+        MinDamage = 0,
+        MaxDamage = 0,
+        MinRange = 0.61,
+        MaxRange = 0.8,
+        MinAngle = 0.65,
+        SwingAnim = Stab,
+        IdleAnim = Idle_Weapon2,
+        RunAnim = Run_Weapon2,
+        KnockBackOnNoDeath = false,
+        KnockdownMod = 0.0,
+        PushBackMod = 0.0,
+        TreeDamage = 0,
+        DoorDamage = 0,
+        Tags = base:nomaintenancexp,
+    }
+
+    /* gazete okurken gazete */
+    item NewspaperProp
+    {
+        DisplayCategory = Junk,
+        ItemType = base:weapon,
+        Weight = 0.1,
+        Icon = Newspaper,
+        StaticModel = Newspaper,
+        WeaponSprite = Newspaper,
+        WorldStaticModel = Newspaper_Ground,
+        Categories = base:improvised,
+        ConditionMax = 1,
+        MinDamage = 0,
+        MaxDamage = 0,
+        MinRange = 0.61,
+        MaxRange = 0.8,
+        MinAngle = 0.65,
+        SwingAnim = Stab,
+        IdleAnim = Idle_Weapon2,
+        RunAnim = Run_Weapon2,
+        KnockBackOnNoDeath = false,
+        KnockdownMod = 0.0,
+        PushBackMod = 0.0,
+        TreeDamage = 0,
+        DoorDamage = 0,
+        Tags = base:nomaintenancexp,
+    }
+
+    /* günlük yazarken defter */
+    item NotebookProp
+    {
+        DisplayCategory = Junk,
+        ItemType = base:weapon,
+        Weight = 0.1,
+        Icon = Notebook,
+        StaticModel = EmptyNotebook,
+        WeaponSprite = EmptyNotebook,
+        WorldStaticModel = EmptyNotebook,
+        Categories = base:improvised,
+        ConditionMax = 1,
+        MinDamage = 0,
+        MaxDamage = 0,
+        MinRange = 0.61,
+        MaxRange = 0.8,
+        MinAngle = 0.65,
+        SwingAnim = Stab,
+        IdleAnim = Idle_Weapon2,
+        RunAnim = Run_Weapon2,
+        KnockBackOnNoDeath = false,
+        KnockdownMod = 0.0,
+        PushBackMod = 0.0,
+        TreeDamage = 0,
+        DoorDamage = 0,
+        Tags = base:nomaintenancexp,
+    }
+
+    /* çay içerken fincan */
+    item TeacupProp
+    {
+        DisplayCategory = Junk,
+        ItemType = base:weapon,
+        Weight = 0.1,
+        Icon = Teacup,
+        StaticModel = Teacup_Ground,
+        WeaponSprite = Teacup_Ground,
+        WorldStaticModel = Teacup_Ground,
+        Categories = base:improvised,
+        ConditionMax = 1,
+        MinDamage = 0,
+        MaxDamage = 0,
+        MinRange = 0.61,
+        MaxRange = 0.8,
+        MinAngle = 0.65,
+        SwingAnim = Stab,
+        IdleAnim = Idle_Weapon2,
+        RunAnim = Run_Weapon2,
+        KnockBackOnNoDeath = false,
+        KnockdownMod = 0.0,
+        PushBackMod = 0.0,
+        TreeDamage = 0,
+        DoorDamage = 0,
+        Tags = base:nomaintenancexp,
+    }
+}
