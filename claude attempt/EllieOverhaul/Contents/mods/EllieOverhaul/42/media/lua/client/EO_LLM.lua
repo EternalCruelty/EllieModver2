@@ -82,9 +82,17 @@ function LLM.saveConfig()
 end
 
 local function javaAvailable()
-    if type(EllieLLMAvailable) ~= "function" then return false end
+    if type(EllieLLMAvailable) ~= "function" then
+        print("[EllieOverhaul][LLM] EllieLLMAvailable global is missing")
+        return false
+    end
     local ok, available = pcall(EllieLLMAvailable)
-    return ok and available == true
+    if not ok then
+        print("[EllieOverhaul][LLM] EllieLLMAvailable call failed: " .. tostring(available))
+        return false
+    end
+    print("[EllieOverhaul][LLM] EllieLLMAvailable returned " .. tostring(available))
+    return available == true
 end
 
 local function pollStatus(now)
@@ -142,14 +150,22 @@ end
 local function sendNow(job)
     job.id = tostring(getTimestampMs()) .. "-" .. tostring(ZombRand(1000000))
     job.sentAt = getTimestampMs()
+    print("[EllieOverhaul][LLM] Preparing submit id=" .. job.id
+        .. " endpoint=" .. tostring(LLM.cfg.endpoint)
+        .. " model=" .. tostring(LLM.cfg.model)
+        .. " chat=" .. tostring(job.chat == true))
     if type(EllieLLMSubmit) ~= "function" then
+        print("[EllieOverhaul][LLM] EllieLLMSubmit global is missing")
         finish(job, nil, "ZombieBuddy did not expose EllieLLMSubmit")
         return false
     end
     inflight = job
+    print("[EllieOverhaul][LLM] Calling EllieLLMSubmit id=" .. job.id)
     local ok, accepted = pcall(EllieLLMSubmit, job.id, LLM.cfg.endpoint, LLM.cfg.model,
         job.system, job.user, tostring(job.maxTokens or 220),
         job.chat == true, job.conversation or "")
+    print("[EllieOverhaul][LLM] EllieLLMSubmit returned ok=" .. tostring(ok)
+        .. " accepted=" .. tostring(accepted) .. " id=" .. job.id)
     if not ok or accepted ~= true then
         inflight = nil
         finish(job, nil, "Java bridge rejected request" .. (not ok and (": " .. tostring(accepted)) or ""))
@@ -189,16 +205,24 @@ end
 local function pollResponse(now)
     if inflight and type(EllieLLMPoll) == "function" then
         local ok, raw = pcall(EllieLLMPoll)
+        if not ok then
+            print("[EllieOverhaul][LLM] EllieLLMPoll failed: " .. tostring(raw))
+        elseif raw then
+            print("[EllieOverhaul][LLM] EllieLLMPoll returned a result for active id=" .. tostring(inflight.id))
+        end
         if ok and raw then
             local kv, unescape = parseBridgeResult(raw)
             if kv and kv.id == inflight.id and kv["end"] == "1" then
                 local job = inflight
                 inflight = nil
+                print("[EllieOverhaul][LLM] Completed id=" .. tostring(job.id) .. " ok=" .. tostring(kv.ok))
                 if kv.ok == "1" then finish(job, unescape(kv.text), nil)
                 else finish(job, nil, unescape(kv.error) or "request failed") end
+            elseif kv then
+                print("[EllieOverhaul][LLM] Poll result did not match active id; received=" .. tostring(kv.id))
+            else
+                print("[EllieOverhaul][LLM] Poll returned an unparseable result")
             end
-        elseif not ok then
-            print("[EllieOverhaul] Java bridge poll error: " .. tostring(raw))
         end
     end
     if inflight and now - inflight.sentAt > REQUEST_TIMEOUT_MS then
