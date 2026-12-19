@@ -287,11 +287,19 @@ showMain = function(player)
 end
 
 local function canOpen(player)
-    if not player or player:isDead() then return false end
-    local state = GF.state(player)
-    if not state or state.dead then return false end
-    if GF.inCar(state) then return true end
-    return GF.npc ~= nil and not player:getVehicle()
+    if not player then return false end
+    -- Some mod load orders can leave a partially initialized player/menu context.
+    -- Treat unavailable methods as "not ready" instead of throwing from the key event.
+    local ok, dead = pcall(function() return player:isDead() end)
+    if not ok or dead then return false end
+    if type(GF.state) ~= "function" or type(GF.inCar) ~= "function" then return false end
+    local stateOk, state = pcall(GF.state, player)
+    if not stateOk or not state or state.dead then return false end
+    local carOk, inCar = pcall(GF.inCar, state)
+    if not carOk then return false end
+    if inCar then return true end
+    local vehicleOk, vehicle = pcall(function() return player:getVehicle() end)
+    return GF.npc ~= nil and vehicleOk and not vehicle
 end
 
 Events.OnKeyPressed.Add(function(key)
