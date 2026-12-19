@@ -151,11 +151,19 @@ function Crash.tick(now)
     if store().crashDamageWas then Crash.watch(car, now) end
 end
 
-Events.OnGameStart.Add(function()
-    Crash.release()
-end)
+-- Guard event registration so a missing event in a game/API variant does not abort this file.
+if Events and Events.OnGameStart and Events.OnGameStart.Add then
+    Events.OnGameStart.Add(function()
+        local ok, err = pcall(Crash.release)
+        if not ok then GF.trace("emily: crash release error: %s", tostring(err)) end
+    end)
+end
 
-Events.OnTick.Add(function()
-    local ok, err = pcall(Crash.tick, GF.clock())
-    if not ok then GF.trace("emily: crash guard error: %s", tostring(err)) end
-end)
+if Events and Events.OnTick and Events.OnTick.Add then
+    Events.OnTick.Add(function()
+        local ok, err = pcall(Crash.tick, GF.clock())
+        if not ok then GF.trace("emily: crash guard error: %s", tostring(err)) end
+    end)
+else
+    print("[WP] Girlfriend Mod: OnTick event unavailable; crash guard is disabled")
+end
