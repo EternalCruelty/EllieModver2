@@ -73,6 +73,8 @@ function EO.applySource(id)
     -- Keep the original mod as the companion framework, never as a dialogue source.
     if id ~= "ellie" and id ~= "llm" then id = "ellie" end
     EO.mode = id
+    -- The original framework contains an appearance-compliment topic; never expose it for Ellie.
+    WP.GFTalkData.Compliment = nil
     local ellie = true
     for ctx in pairs(EO.Talk) do
         WP.GFTalkData[ctx] = ellie and EO.ellieTalk[ctx] or EO.orig.talk[ctx]
@@ -188,6 +190,10 @@ require "EO_Wardrobe"
 
 Events.OnGameStart.Add(function()
     EO.LLM.loadConfig()
+    if EO.LLM.cfg.mode ~= "ellie" and EO.LLM.cfg.mode ~= "llm" then
+        EO.LLM.cfg.mode = "ellie"
+        EO.LLM.saveConfig()
+    end
     EO.applySource(EO.LLM.cfg.mode)
     nextCheck = 0
 end)
