@@ -186,7 +186,8 @@ def main():
             last_req = req["id"]
             busy.set()
 
-            def work(r=req, c=cfg):
+            def work(r=req, c=dict(cfg)):
+                c["detected_model"] = model
                 try:
                     handle_request(lua_dir, r, c)
                 finally:
