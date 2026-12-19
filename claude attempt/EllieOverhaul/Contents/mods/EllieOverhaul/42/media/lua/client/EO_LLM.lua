@@ -1,6 +1,11 @@
 -- Ellie Overhaul: local LLM client.
--- HTTP is handled asynchronously by the ZombieBuddy-exposed Java bridge.
--- Lua submits requests and polls completed results on the game thread.
+-- Zomboid's Lua cannot make HTTP POST requests, so the game talks to a tiny helper (tools/ellie_llm_bridge.py)
+-- through plain files in Zomboid/Lua/:
+--   EllieLLM_config.txt  mod -> bridge   endpoint, model, dialogue mode, show-at-start flag
+--   EllieLLM_status.txt  bridge -> mod   heartbeat (beat), connected flag, endpoint it checked, model, error
+--   EllieLLM_req.txt     mod -> bridge   one chat request (id, system, user, ..., end=1)
+--   EllieLLM_resp.txt    bridge -> mod   the answer for that id (id, ok, text/error, end=1)
+-- Line breaks inside values are written as \n and backslashes as \\.
 require "WP_Companion"
 require "WP_CompanionTalk"
 
@@ -10,24 +15,22 @@ GirlfriendMod = GirlfriendMod or {}
 local WP = GirlfriendMod
 local GF = WP.GF
 
-local LLM = { pool = {}, wanted = {}, fails = 0, bridgeAlive = false,
-    serverOk = false, model = "", err = "" }
+local LLM = { pool = {}, wanted = {}, fails = 0, bridgeAlive = false, serverOk = false, model = "", err = "" }
 EO.LLM = LLM
 
-LLM.cfg = { endpoint = "http://localhost:11434", model = "hf.co/2Beyes/Aurum-4B-Uncensored-GGUF:Q4_K_M",
-    mode = "ellie", showAtStart = "1" }
+LLM.cfg = { endpoint = "http://localhost:11434", model = "local", mode = "ellie", showAtStart = "1" }
 LLM.windowOpen = false
 
-local FILE_CONFIG = "EllieLLM_config.txt"
+local FILE_CONFIG, FILE_STATUS = "EllieLLM_config.txt", "EllieLLM_status.txt"
+local FILE_REQ, FILE_RESP = "EllieLLM_req.txt", "EllieLLM_resp.txt"
 local REQUEST_TIMEOUT_MS = 300000
+local BRIDGE_STALE_MS = 8000
 local CONNECT_TIMEOUT_MS = 10000
 local PREFETCH_MS = 30000
 local MANUAL_WAIT_MS = 20000
 local POOL_MAX = 3
 
-local function trim(s)
-    return (string.match(tostring(s or ""), "^%s*(.-)%s*$"))
-end
+-- ---------------------------------------------------------------- files
 
 local function readKV(name)
     local r = getFileReader(name, false)
@@ -51,6 +54,26 @@ local function writeFile(name, text)
     return true
 end
 
+local function escape(s)
+    s = string.gsub(s, "\\", "\\\\")
+    s = string.gsub(s, "\r", "")
+    s = string.gsub(s, "\n", "\\n")
+    return s
+end
+
+local function unescape(s)
+    return (string.gsub(s, "\\(.)", function(c)
+        if c == "n" then return "\n" end
+        return c
+    end))
+end
+
+local function trim(s)
+    return (string.match(tostring(s or ""), "^%s*(.-)%s*$"))
+end
+
+-- ---------------------------------------------------------------- config
+
 function LLM.loadConfig()
     local kv = readKV(FILE_CONFIG)
     if not kv then return end
@@ -67,28 +90,36 @@ function LLM.saveConfig()
     writeFile(FILE_CONFIG, table.concat(lines, "\n") .. "\n")
 end
 
-local function javaAvailable()
-    if type(EllieLLMAvailable) ~= "function" then return false end
-    local ok, available = pcall(EllieLLMAvailable)
-    return ok and available == true
-end
+-- ---------------------------------------------------------------- status
+
+local lastBeat, lastBeatAt = nil, 0
 
 local function pollStatus(now)
-    LLM.bridgeAlive = javaAvailable()
-    LLM.serverOk = LLM.bridgeAlive
-    LLM.model = LLM.cfg.model or ""
-    if not LLM.bridgeAlive then
-        LLM.err = "ZombieBuddy Java bridge unavailable; check mod.info and the Java JAR"
-    else
-        LLM.err = ""
+    local kv = readKV(FILE_STATUS)
+    if not kv then
+        LLM.bridgeAlive, LLM.serverOk = false, false
+        return
     end
-    if LLM.connecting and now - LLM.connectingSince > CONNECT_TIMEOUT_MS then
-        LLM.connecting = false
-    elseif LLM.connecting and LLM.bridgeAlive then
-        LLM.connecting = false
+    if lastBeat == nil then
+        -- first reading may be a leftover from an earlier run: treat as stale until the beat changes
+        lastBeat, lastBeatAt = kv.beat, now - BRIDGE_STALE_MS - 1000
+    elseif kv.beat ~= lastBeat then
+        lastBeat, lastBeatAt = kv.beat, now
+    end
+    LLM.bridgeAlive = (now - lastBeatAt) < BRIDGE_STALE_MS
+    LLM.serverOk = LLM.bridgeAlive and kv.connected == "1" and kv.endpoint == LLM.cfg.endpoint
+    LLM.model = kv.model or ""
+    LLM.err = kv.error or ""
+    if LLM.connecting then
+        if LLM.bridgeAlive and kv.endpoint == LLM.cfg.endpoint then
+            LLM.connecting = false
+        elseif now - LLM.connectingSince > CONNECT_TIMEOUT_MS then
+            LLM.connecting = false
+        end
     end
 end
 
+-- Save the endpoint and wait for the bridge to report on it.
 function LLM.connect(endpoint)
     endpoint = trim(endpoint)
     if endpoint == "" then endpoint = "http://localhost:11434" end
@@ -100,17 +131,18 @@ function LLM.connect(endpoint)
     LLM.pollNow = true
 end
 
+-- Text and color (r, g, b) for the status line in the window.
 function LLM.statusText()
-    if LLM.connecting then return "Checking Java transport...", { 1, 0.85, 0.3 } end
-    if not LLM.bridgeAlive then
-        return "Java bridge unavailable" .. (LLM.err ~= "" and (": " .. LLM.err) or ""),
-            { 1, 0.4, 0.4 }
+    if LLM.connecting then return "Connecting...", { 1, 0.85, 0.3 } end
+    if not LLM.bridgeAlive then return "Bridge not running - start tools/run_bridge.bat", { 1, 0.4, 0.4 } end
+    if LLM.serverOk then
+        return "Connected" .. (LLM.model ~= "" and (" - " .. LLM.model) or ""), { 0.45, 0.95, 0.5 }
     end
-    return "Java transport ready - server checked on request", { 0.45, 0.95, 0.5 }
+    return "Server unreachable" .. (LLM.err ~= "" and (": " .. LLM.err) or ""), { 1, 0.4, 0.4 }
 end
 
 function LLM.ready()
-    if EO.mode ~= "llm" or not javaAvailable() then return false end
+    if EO.mode ~= "llm" or not LLM.bridgeAlive or not LLM.serverOk then return false end
     return not LLM.cooldownUntil or getTimestampMs() >= LLM.cooldownUntil
 end
 
@@ -118,6 +150,41 @@ end
 
 local inflight = nil
 local queue = {}
+
+local function sendNow(job)
+    job.id = tostring(getTimestampMs()) .. "-" .. tostring(ZombRand(1000000))
+    job.sentAt = getTimestampMs()
+    local body = table.concat({
+        "id=" .. job.id,
+        "temperature=0.9",
+        "max_tokens=" .. tostring(job.maxTokens or 220),
+        "system=" .. escape(job.system),
+        "user=" .. escape(job.user),
+        "chat=" .. (job.chat and "1" or "0"),
+        "conversation=" .. escape(job.conversation or ""),
+        "end=1",
+        "",
+    }, "\n")
+    if writeFile(FILE_REQ, body) then
+        inflight = job
+    else
+        pcall(job.cb, nil, "could not write request file")
+    end
+end
+
+-- cb(text, err) runs when the answer (or an error) arrives. Returns false if the queue is full.
+function LLM.request(system, user, cb, options)
+    options = options or {}
+    local job = { system = system, user = user, cb = cb, chat = options.chat == true,
+        conversation = options.conversation }
+    if inflight then
+        if #queue >= 2 then return false end
+        table.insert(queue, job)
+        return true
+    end
+    sendNow(job)
+    return true
+end
 
 local function finish(job, text, err)
     if err then
@@ -134,75 +201,21 @@ local function finish(job, text, err)
     if not ok then print("[EllieOverhaul] LLM callback error: " .. tostring(e)) end
 end
 
-local function sendNow(job)
-    job.id = tostring(getTimestampMs()) .. "-" .. tostring(ZombRand(1000000))
-    job.sentAt = getTimestampMs()
-    if type(EllieLLMSubmit) ~= "function" then
-        finish(job, nil, "ZombieBuddy Java bridge is not exposed to Lua")
-        return false
-    end
-    inflight = job
-    local ok, accepted = pcall(EllieLLMSubmit, job.id, LLM.cfg.endpoint, LLM.cfg.model,
-        job.system, job.user, tostring(job.maxTokens or 220))
-    if not ok or accepted ~= true then
-        inflight = nil
-        finish(job, nil, "Java bridge rejected the request" .. (not ok and (": " .. tostring(accepted)) or ""))
-        return false
-    end
-    return true
-end
-
-function LLM.request(system, user, cb, options)
-    options = options or {}
-    local job = { system = system, user = user, cb = cb, chat = options.chat == true,
-        conversation = options.conversation }
-    if inflight then
-        if #queue >= 2 then return false end
-        table.insert(queue, job)
-        return true
-    end
-    return sendNow(job)
-end
-
-local function parseBridgeResult(raw)
-    if not raw then return nil end
-    local kv = {}
-    for line in string.gmatch(raw, "[^\r\n]+") do
-        local k, v = string.match(line, "^([%w_]+)=(.*)$")
-        if k then kv[k] = v end
-    end
-    local function unescape(value)
-        return (string.gsub(value or "", "\\(.)", function(c)
-            if c == "n" then return "\n" end
-            return c
-        end))
-    end
-    return kv, unescape
-end
-
 local function pollResponse(now)
-    if inflight and type(EllieLLMPoll) == "function" then
-        local ok, raw = pcall(EllieLLMPoll)
-        if ok and raw then
-            local kv, unescape = parseBridgeResult(raw)
-            if kv and kv.id == inflight.id and kv["end"] == "1" then
-                local job = inflight
-                inflight = nil
-                if kv.ok == "1" then
-                    finish(job, unescape(kv.text), nil)
-                else
-                    finish(job, nil, unescape(kv.error) or "request failed")
-                end
-            end
-        elseif not ok then
-            print("[EllieOverhaul] Java bridge poll error: " .. tostring(raw))
-        end
-    end
-    if inflight and now - inflight.sentAt > REQUEST_TIMEOUT_MS then
+    if not inflight then return end
+    local kv = readKV(FILE_RESP)
+    if kv and kv.id == inflight.id and kv["end"] == "1" then
         local job = inflight
         inflight = nil
-        print("[EllieOverhaul] LLM request " .. tostring(job.id) .. " timed out after "
-            .. tostring(REQUEST_TIMEOUT_MS / 1000) .. " seconds")
+        if kv.ok == "1" then
+            finish(job, unescape(kv.text or ""), nil)
+        else
+            finish(job, nil, kv.error or "error")
+        end
+    elseif now - inflight.sentAt > REQUEST_TIMEOUT_MS then
+        local job = inflight
+        inflight = nil
+        print("[EllieOverhaul] LLM request " .. tostring(job.id) .. " timed out after " .. tostring(REQUEST_TIMEOUT_MS / 1000) .. " seconds")
         finish(job, nil, "timeout")
     end
     if not inflight and #queue > 0 then sendNow(table.remove(queue, 1)) end
