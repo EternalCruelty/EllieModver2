@@ -79,6 +79,23 @@ function Session.log(speaker, message)
     w:close()
 end
 
+function Session.memoryContext()
+    local r = getFileReader("Ellie_LongTerm_Memory.txt", false)
+    if not r then return "" end
+    local lines = {}
+    local line = r:readLine()
+    while line do
+        table.insert(lines, line)
+        line = r:readLine()
+    end
+    r:close()
+    local first = math.max(1, #lines - 11)
+    local recent = {}
+    for i = first, #lines do table.insert(recent, lines[i]) end
+    if #recent == 0 then return "" end
+    return table.concat(recent, "\\n")
+end
+
 function Session.outfitDescription(npc)
     local GF = GirlfriendMod and GirlfriendMod.GF
     if not npc or not GF or not GF.state or not GF.gear or not GF.gear.itemFromEntry then return nil end
