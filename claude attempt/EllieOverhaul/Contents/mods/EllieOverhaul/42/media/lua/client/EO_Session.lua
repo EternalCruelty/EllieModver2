@@ -122,6 +122,7 @@ local lastMemoryAt = 0
 local AWAY_DISTANCE = 20
 local AWAY_HOURS = 3
 local lastOutfitCommentAt = -1000
+local lastOutfitCheckAt = -1000
 local lastOutfitSignature = nil
 
 local function distance(a, b)
@@ -142,8 +143,10 @@ Events.OnTick.Add(function()
     local nowHours = safeCall(function() return getGameTime():getWorldAgeHours() end, 0)
     local dist = safeCall(function() return player:DistTo(npc) end, 0)
     -- Occasional, strictly platonic outfit observations based on the companion's actual worn items.
-    if EO.mode == "llm" and EO.LLM and EO.LLM.ready and EO.LLM.ready() and dist <= 8
-        and nowHours - lastOutfitCommentAt >= 2 then
+    if EO.mode == "llm" and EO.LLM and EO.LLM.ready and dist <= 8
+        and nowHours - lastOutfitCheckAt >= 1 and nowHours - lastOutfitCommentAt >= 2 then
+        lastOutfitCheckAt = nowHours
+        if not EO.LLM.ready() then return end
         local outfit = Session.outfitDescription(npc)
         if outfit and outfit ~= "No clothing or accessories could be identified." then
             local changed = outfit ~= lastOutfitSignature
