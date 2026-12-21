@@ -153,27 +153,11 @@ function Win:prerender()
         self.sendButton:setX(self.width - PAD - 82)
         self.sendButton:setY(bottomY)
     end
-    local top = self:titleBarHeight() + PAD
-    local bottom = self.entry and self.entry:getY() - 8 or self.height - FH - PAD * 3
-    local y = top
-    local visible = {}
-    for _, msg in ipairs(EO.Chat.messages) do
-        local lines = wrap(msg.who .. ": " .. msg.text, self.width - PAD * 2 - 12)
-        for _, line in ipairs(lines) do
-            table.insert(visible, line)
-        end
-    end
-    local maxLines = math.max(1, math.floor((bottom - top) / (FH + 3)))
-    local first = math.max(1, #visible - maxLines + 1)
-    for i = first, #visible do
-        if y + FH > bottom then break end
-        local line = visible[i]
-        local r, g, b = 0.85, 0.85, 0.85
-        if string.sub(line, 1, 5) == "Ellie" then r, g, b = 0.55, 0.85, 1
-        elseif string.sub(line, 1, 5) == "You: " then r, g, b = 1, 1, 1
-        elseif string.sub(line, 1, 8) == "System: " then r, g, b = 1, 0.65, 0.4 end
-        self:drawText(line, PAD, y, r, g, b, 1, FONT)
-        y = y + FH + 3
+    if self.chatList then
+        self.chatList:setX(PAD)
+        self.chatList:setY(self:titleBarHeight() + PAD)
+        self.chatList:setWidth(self.width - PAD * 2)
+        self.chatList:setHeight(math.max(FH * 4, (self.entry and self.entry:getY() or self.height - FH - PAD * 3) - self.chatList:getY() - 8))
     end
     if EO.Chat.busy then
         self:drawText("Ellie is typing...", PAD, bottom - FH, 0.65, 0.75, 0.85, 1, FONT)
