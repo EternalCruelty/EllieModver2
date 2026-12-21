@@ -93,7 +93,7 @@ function Session.memoryContext()
     local recent = {}
     for i = first, #lines do table.insert(recent, lines[i]) end
     if #recent == 0 then return "" end
-    return table.concat(recent, "\\n")
+    return table.concat(recent, "\n")
 end
 
 function Session.outfitDescription(npc)
@@ -147,7 +147,7 @@ Events.OnTick.Add(function()
             local elapsed = nowHours - away.start
             appendMemory(string.format("[Day %d | %s] Separation note: player and Ellie were apart for %.1f in-game hours. Player last observed near %.0f, %.0f, %.0f; current location: %s. No unobserved events are inferred.", worldDay(), stamp, elapsed, away.x, away.y, away.z, loc))
             lastMemoryAt = nowHours
-            away.start = nowHours
+            away.lastCheckpoint = nowHours
         end
     elseif away then
         local elapsed = nowHours - away.start
