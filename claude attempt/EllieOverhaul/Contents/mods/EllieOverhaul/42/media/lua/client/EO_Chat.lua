@@ -172,7 +172,7 @@ function Win:prerender()
         end
     end
     if EO.Chat.busy then
-        self:drawText("Ellie is typing...", PAD, bottom - FH, 0.65, 0.75, 0.85, 1, FONT)
+        self:drawText("Ellie is typing...", PAD, (self.entry and self.entry:getY() or self.height - FH - PAD) - FH, 0.65, 0.75, 0.85, 1, FONT)
     end
 end
 
