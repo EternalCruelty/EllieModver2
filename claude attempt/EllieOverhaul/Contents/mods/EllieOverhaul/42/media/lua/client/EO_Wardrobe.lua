@@ -332,6 +332,25 @@ local function currentSlots(state)
     return slots
 end
 
+local MODEL_ZOOM_DEFAULT = 1.0
+local MODEL_ZOOM_MIN, MODEL_ZOOM_MAX, MODEL_ZOOM_STEP = 0.65, 1.65, 0.1
+local MODEL_ZOOM_FILE = "Ellie_WardrobePreviewSize.txt"
+
+local function loadModelZoom()
+    local r = getFileReader(MODEL_ZOOM_FILE, false)
+    if not r then return MODEL_ZOOM_DEFAULT end
+    local value = tonumber(r:readLine())
+    r:close()
+    return math.max(MODEL_ZOOM_MIN, math.min(MODEL_ZOOM_MAX, value or MODEL_ZOOM_DEFAULT))
+end
+
+local function saveModelZoom(value)
+    local w = getFileWriter(MODEL_ZOOM_FILE, true, false)
+    if not w then return end
+    w:write(tostring(value))
+    w:close()
+end
+
 -- ---------------------------------------------------------------- window
 
 local Win = ISCollapsableWindow:derive("EOWardrobeWindow")
@@ -387,12 +406,16 @@ function Win:createChildren()
     self.model:setIsometric(false)
     pcall(function() self.model:setDoRandomExtAnimations(true) end)
     self.model:setAnimateWhilePaused(true)
+    self.modelZoom = loadModelZoom()
+    self.model:setZoom(self.modelZoom)
 
     local ty = th + PAD + modelH + PAD
     self.turnLeft = newButton(self, "", Win.onTurnLeft, PAD, ty, ROW)
     self.turnLeft:setImage(getTexture("media/ui/ArrowLeft.png"))
     self.turnRight = newButton(self, "", Win.onTurnRight, PAD + MODEL_W - ROW, ty, ROW)
     self.turnRight:setImage(getTexture("media/ui/ArrowRight.png"))
+    self.sizeDown = newButton(self, "-", Win.onSizeDown, PAD + ROW + 4, ty, ROW)
+    self.sizeUp = newButton(self, "+", Win.onSizeUp, PAD + MODEL_W - ROW * 2 - 4, ty, ROW)
 
     local x0 = PAD * 2 + MODEL_W
     local listsTop = th + PAD + FH + 6
@@ -560,6 +583,20 @@ function Win:onTurnRight()
     self.model:setDirection(self.model:getDirection():RotLeft())
 end
 
+function Win:setPreviewSize(value)
+    self.modelZoom = math.max(MODEL_ZOOM_MIN, math.min(MODEL_ZOOM_MAX, value))
+    self.model:setZoom(self.modelZoom)
+    saveModelZoom(self.modelZoom)
+end
+
+function Win:onSizeDown()
+    self:setPreviewSize(self.modelZoom - MODEL_ZOOM_STEP)
+end
+
+function Win:onSizeUp()
+    self:setPreviewSize(self.modelZoom + MODEL_ZOOM_STEP)
+end
+
 function Win:onReset()
     self:loadData()
     self:refreshModel()
@@ -658,6 +695,7 @@ function Win:prerender()
     self:drawRect(self.modelX, self.modelY, MODEL_W, self.modelH, 0.6, 0.12, 0.12, 0.12)
     self:drawRectBorder(self.modelX, self.modelY, MODEL_W, self.modelH, 0.4, 1, 1, 1)
     self:drawText("Slots", self.catX, self.listsTop - FH - 4, 0.9, 0.9, 0.9, 1, FONT)
+    self:drawText(string.format("Preview size: %d%%", math.floor((self.modelZoom or 1) * 100 + 0.5)), PAD + 4, self.modelY + self.modelH - FH - 4, 0.9, 0.9, 0.9, 1, FONT)
     local heading = self.debug and "Items (debug: every clothing item)" or "Items (from your inventory and nearby containers)"
     self:drawText(heading, self.itemsX, self.listsTop - FH - 4, 0.9, 0.9, 0.9, 1, FONT)
     self:drawText("Texture variant / colour", self.itemsX, self.pickerY, 0.7, 0.7, 0.7, 1, FONT)
