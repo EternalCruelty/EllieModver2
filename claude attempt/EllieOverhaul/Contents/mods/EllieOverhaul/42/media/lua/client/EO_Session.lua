@@ -146,7 +146,7 @@ Events.OnTick.Add(function()
     if EO.mode == "llm" and EO.LLM and EO.LLM.ready and dist <= 8
         and nowHours - lastOutfitCheckAt >= 1 and nowHours - lastOutfitCommentAt >= 2 then
         lastOutfitCheckAt = nowHours
-        if not EO.LLM.ready() then return end
+        if EO.LLM.ready() then
         local outfit = Session.outfitDescription(npc)
         if outfit and outfit ~= "No clothing or accessories could be identified." then
             local changed = outfit ~= lastOutfitSignature
@@ -162,6 +162,7 @@ Events.OnTick.Add(function()
                     end
                 end, { chat = false })
             end
+        end
         end
     end
     if dist > AWAY_DISTANCE then
