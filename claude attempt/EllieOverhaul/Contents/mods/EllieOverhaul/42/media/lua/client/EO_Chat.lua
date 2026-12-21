@@ -3,6 +3,7 @@ require "ISUI/ISCollapsableWindow"
 require "ISUI/ISTextEntryBox"
 require "ISUI/ISButton"
 require "ISUI/ISScrollingListBox"
+require "EO_Session"
 
 EllieOverhaul = EllieOverhaul or {}
 local EO = EllieOverhaul
@@ -111,13 +112,18 @@ function Win:submit()
     self.entry:setText("")
     table.insert(EO.Chat.messages, { who = "You", text = text })
     self:refreshMessages()
+    if EO.Session then EO.Session.log("Player", text) end
     EO.Chat.busy = true
     self.entry:setEditable(false)
-    local accepted = EO.LLM.request(SYSTEM, text, function(answer, err)
+    local npc = GirlfriendMod and GirlfriendMod.GF and GirlfriendMod.GF.npc
+    local outfit = EO.Session and EO.Session.outfitDescription(npc)
+    local outfitContext = outfit and (" Current outfit items: " .. outfit .. ". Ellie may make an occasional practical, friendly observation about one of these specific items, but should not comment on every message.") or ""
+    local accepted = EO.LLM.request(SYSTEM, text .. outfitContext, function(answer, err)
         EO.Chat.busy = false
         if self.entry then self.entry:setEditable(true) end
         if answer and answer ~= "" then
             table.insert(EO.Chat.messages, { who = "Ellie", text = answer })
+            if EO.Session then EO.Session.log("Ellie", answer) end
             if self.refreshMessages then self:refreshMessages() end
             -- Queue the reply through Girlfriend Mod's normal dialogue system.
             -- Its dialogue tick displays the line above Ellie via WP.npcSay.
