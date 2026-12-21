@@ -118,7 +118,9 @@ function Win:submit()
     local npc = GirlfriendMod and GirlfriendMod.GF and GirlfriendMod.GF.npc
     local outfit = EO.Session and EO.Session.outfitDescription(npc)
     local outfitContext = outfit and (" Current outfit items: " .. outfit .. ". Ellie may make an occasional practical, friendly observation about one of these specific items, but should not comment on every message.") or ""
-    local accepted = EO.LLM.request(SYSTEM, text .. outfitContext, function(answer, err)
+    local memory = EO.Session and EO.Session.memoryContext() or ""
+    local memoryContext = memory ~= "" and (" Recent separation memories and important notes: " .. memory .. ". Treat these as established context; do not invent events that are not listed.") or ""
+    local accepted = EO.LLM.request(SYSTEM, text .. outfitContext .. memoryContext, function(answer, err)
         EO.Chat.busy = false
         if self.entry then self.entry:setEditable(true) end
         if answer and answer ~= "" then
@@ -164,6 +166,10 @@ function Win:prerender()
         self.chatList:setY(self:titleBarHeight() + PAD)
         self.chatList:setWidth(self.width - PAD * 2)
         self.chatList:setHeight(math.max(FH * 4, (self.entry and self.entry:getY() or self.height - FH - PAD * 3) - self.chatList:getY() - 8))
+        if self.lastChatWidth ~= self.width then
+            self.lastChatWidth = self.width
+            self:refreshMessages()
+        end
     end
     if EO.Chat.busy then
         self:drawText("Ellie is typing...", PAD, bottom - FH, 0.65, 0.75, 0.85, 1, FONT)
