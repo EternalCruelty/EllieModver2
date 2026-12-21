@@ -121,6 +121,8 @@ local away = nil
 local lastMemoryAt = 0
 local AWAY_DISTANCE = 20
 local AWAY_HOURS = 3
+local lastOutfitCommentAt = -1000
+local lastOutfitSignature = nil
 
 local function distance(a, b)
     return safeCall(function() return a:DistTo(b) end, math.sqrt(a:DistToSquared(b)))
@@ -139,6 +141,26 @@ Events.OnTick.Add(function()
     if not player or player:isDead() or not npc or npc:isDead() then return end
     local nowHours = safeCall(function() return getGameTime():getWorldAgeHours() end, 0)
     local dist = safeCall(function() return player:DistTo(npc) end, 0)
+    -- Occasional, strictly platonic outfit observations based on the companion's actual worn items.
+    if EO.mode == "llm" and EO.LLM and EO.LLM.ready and EO.LLM.ready() and dist <= 8
+        and nowHours - lastOutfitCommentAt >= 2 then
+        local outfit = Session.outfitDescription(npc)
+        if outfit and outfit ~= "No clothing or accessories could be identified." then
+            local changed = outfit ~= lastOutfitSignature
+            if changed or ZombRand(100) < 2 then
+                lastOutfitSignature = outfit
+                lastOutfitCommentAt = nowHours
+                local system = "You are Ellie, a 14-year-old sarcastic but loyal survival friend. The relationship is strictly platonic. Make one brief, natural, age-appropriate observation about the player's actual clothing or accessories. Mention only a listed item. Do not comment on the player's body, attractiveness, or appearance in a romantic or suggestive way. Do not invent items. Output only one sentence."
+                local user = "The player's currently worn clothing and accessories are: " .. outfit .. ". Say something if there is a natural observation; otherwise respond with exactly [SKIP]."
+                EO.LLM.request(system, user, function(answer, err)
+                    if answer and answer ~= "" and answer ~= "[SKIP]" and EO.LLM.sayChat then
+                        EO.LLM.sayChat(answer)
+                        Session.log("Ellie", answer)
+                    end
+                end, { chat = false })
+            end
+        end
+    end
     if dist > AWAY_DISTANCE then
         if not away then
             away = { start = nowHours, x = player:getX(), y = player:getY(), z = player:getZ() }
