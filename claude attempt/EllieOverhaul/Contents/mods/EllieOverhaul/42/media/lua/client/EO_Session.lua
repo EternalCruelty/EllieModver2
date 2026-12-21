@@ -19,7 +19,7 @@ end
 local function gameStamp(player)
     local gt = getGameTime()
     local year = safeCall(function() return gt:getYear() end, 1993)
-    local month = safeCall(function() return gt:getMonth() + 1 end, 1)
+    local month = safeCall(function() return gt:getMonth() end, 1)
     local day = safeCall(function() return gt:getDay() end, 1)
     local hour = safeCall(function() return gt:getHour() end, 0)
     local minute = safeCall(function() return gt:getMinutes() end, 0)
@@ -124,10 +124,6 @@ local AWAY_HOURS = 3
 local lastOutfitCommentAt = -1000
 local lastOutfitCheckAt = -1000
 local lastOutfitSignature = nil
-
-local function distance(a, b)
-    return safeCall(function() return a:DistTo(b) end, math.sqrt(a:DistToSquared(b)))
-end
 
 local function appendMemory(line)
     local w = getFileWriter("Ellie_LongTerm_Memory.txt", true, true)
