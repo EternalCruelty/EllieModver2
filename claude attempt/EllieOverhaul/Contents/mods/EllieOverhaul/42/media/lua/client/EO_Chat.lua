@@ -2,6 +2,7 @@
 require "ISUI/ISCollapsableWindow"
 require "ISUI/ISTextEntryBox"
 require "ISUI/ISButton"
+require "ISUI/ISScrollingListBox"
 
 EllieOverhaul = EllieOverhaul or {}
 local EO = EllieOverhaul
@@ -46,6 +47,15 @@ end
 function Win:createChildren()
     ISCollapsableWindow.createChildren(self)
     local bottom = self.height - PAD - FH - 8
+    self.chatList = ISScrollingListBox:new(PAD, self:titleBarHeight() + PAD, self.width - PAD * 2, bottom - self:titleBarHeight() - PAD - 8)
+    self.chatList:initialise()
+    self.chatList:instantiate()
+    self.chatList.itemheight = FH + 8
+    self.chatList.font = FONT
+    self.chatList.drawBorder = true
+    self.chatList.doDrawItem = Win.drawChatItem
+    self:addChild(self.chatList)
+    self:refreshMessages()
     self.entry = ISTextEntryBox:new("", PAD, bottom, self.width - PAD * 2 - 92, FH + 12)
     self.entry:setAnchorRight(true)
     self.entry:setAnchorBottom(true)
@@ -65,6 +75,31 @@ function Win:createChildren()
     self:addChild(self.sendButton)
 end
 
+function Win.drawChatItem(list, y, item, alt)
+    local data = item.item or {}
+    local c = data.color or { r = 1, g = 1, b = 1, a = 1 }
+    list:drawText(item.text, data.indent or 8, y + 3, c.r, c.g, c.b, c.a, list.font)
+    return y + list.itemheight
+end
+
+function Win:refreshMessages()
+    if not self.chatList then return end
+    self.chatList:clear()
+    for _, msg in ipairs(EO.Chat.messages) do
+        local color = msg.who == "Ellie" and { r = 0.55, g = 0.85, b = 1, a = 1 }
+            or (msg.who == "System" and { r = 1, g = 0.65, b = 0.4, a = 1 }
+            or { r = 0.95, g = 0.95, b = 0.95, a = 1 })
+        self.chatList:addItem(msg.who .. ":", { color = color, indent = 8 })
+        for _, line in ipairs(wrap(msg.text, self.width - PAD * 2 - 42)) do
+            self.chatList:addItem("    " .. line, { color = color, indent = 20 })
+        end
+    end
+    if #self.chatList.items > 0 then
+        self.chatList.selected = #self.chatList.items
+        self.chatList:scrollToSelected()
+    end
+end
+
 function Win:onSend()
     self:submit()
 end
@@ -75,6 +110,7 @@ function Win:submit()
     if text == "" or EO.Chat.busy then return end
     self.entry:setText("")
     table.insert(EO.Chat.messages, { who = "You", text = text })
+    self:refreshMessages()
     EO.Chat.busy = true
     self.entry:setEditable(false)
     local accepted = EO.LLM.request(SYSTEM, text, function(answer, err)
@@ -82,6 +118,7 @@ function Win:submit()
         if self.entry then self.entry:setEditable(true) end
         if answer and answer ~= "" then
             table.insert(EO.Chat.messages, { who = "Ellie", text = answer })
+            if self.refreshMessages then self:refreshMessages() end
             -- Queue the reply through Girlfriend Mod's normal dialogue system.
             -- Its dialogue tick displays the line above Ellie via WP.npcSay.
             if EO.LLM and EO.LLM.sayChat then
@@ -91,6 +128,7 @@ function Win:submit()
             end
         else
             table.insert(EO.Chat.messages, { who = "System", text = "Ellie couldn't respond: " .. tostring(err or "unknown error") })
+            if self.refreshMessages then self:refreshMessages() end
         end
         if #EO.Chat.messages > 80 then
             table.remove(EO.Chat.messages, 1)
@@ -100,6 +138,7 @@ function Win:submit()
         EO.Chat.busy = false
         if self.entry then self.entry:setEditable(true) end
         table.insert(EO.Chat.messages, { who = "System", text = "The LLM request queue is full. Try again shortly." })
+        self:refreshMessages()
     end
 end
 
