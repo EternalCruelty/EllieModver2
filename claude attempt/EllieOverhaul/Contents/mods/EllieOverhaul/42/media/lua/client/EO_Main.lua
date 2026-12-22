@@ -178,6 +178,7 @@ require "EO_LLM"
 require "EO_Window"
 require "EO_Chat"
 require "EO_Wardrobe"
+require "EO_Scale"
 
 Events.OnGameStart.Add(function()
     EO.LLM.loadConfig()
