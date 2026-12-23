@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Static\Clothes\Bob_Boots_Generic</m_MaleModel>
+	<m_FemaleModel>Static\Clothes\Kate_Boots_HighHeels</m_FemaleModel>
+	<m_GUID>23ab0bf6-9b32-4e6e-809d-7782f2fd12f8</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>	
+	<m_Masks>8</m_Masks>	
+	<m_Masks>10</m_Masks>	
+	<textureChoices>clothes\Shoes\Boots_Heels\Boots_Leather_1D</textureChoices>
+	<textureChoices>clothes\Shoes\Boots_Heels\Boots_Leather_1E</textureChoices>
+	<textureChoices>clothes\Shoes\Boots_Heels\Boots_Leather_HighHeels_1</textureChoices>
+	<textureChoices>clothes\Shoes\Boots_Heels\Boots_Leather_HighHeels_2</textureChoices>
+
+</clothingItem>

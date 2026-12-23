@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Static\Clothes\Boots_Heel\BootsRE_AnkleHeel_M</m_MaleModel>
+	<m_FemaleModel>Static\Clothes\Boots_Heel\BootsRE_AnkleHeel_F</m_FemaleModel>
+	<m_GUID>7e302f0a-1932-43f9-9b41-840e5836a47a</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>	
+	<m_Masks>8</m_Masks>	
+	<m_Masks>10</m_Masks>	
+	
+	<textureChoices>clothes\Shoes\Boots\Boots_Ugg_0</textureChoices>
+	<textureChoices>clothes\Shoes\Boots\Boots_Ugg_1</textureChoices>
+	<textureChoices>clothes\Shoes\Boots\Boots_Ugg_2</textureChoices>
+	<textureChoices>clothes\Shoes\Boots\Boots_Ugg_3</textureChoices>
+	<textureChoices>clothes\Shoes\Boots\Boots_Ugg_4</textureChoices>
+	<textureChoices>clothes\Shoes\Boots\Boots_Ugg_5</textureChoices>
+	<textureChoices>clothes\Shoes\Boots\Boots_Ugg_6</textureChoices>
+	<textureChoices>clothes\Shoes\Boots\Boots_Ugg_7</textureChoices>
+
+</clothingItem>

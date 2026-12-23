@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Static\Clothes\ShoesRE_Moccasin_M</m_MaleModel>
+	<m_FemaleModel>Static\Clothes\ShoesRE_Moccasin_F</m_FemaleModel>
+	<m_GUID>ce75d11b-49c1-4db2-a500-a82f42f2731b</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_Masks>11</m_Masks>	
+	<m_MasksFolder></m_MasksFolder>	
+	<m_UnderlayMasksFolder>media\textures\clothes\Masks\Mask_WomensShoe</m_UnderlayMasksFolder>	
+	<textureChoices>clothes\Shoes\ShoesRE\Shoes_Moccasin_1</textureChoices>
+	<textureChoices>clothes\Shoes\ShoesRE\Shoes_Moccasin_2</textureChoices>
+	<textureChoices>clothes\Shoes\ShoesRE\Shoes_Moccasin_3</textureChoices>
+	<textureChoices>clothes\Shoes\ShoesRE\Shoes_Moccasin_4</textureChoices>
+	<textureChoices>clothes\Shoes\ShoesRE\Shoes_Moccasin_5</textureChoices>
+	<textureChoices>clothes\Shoes\ShoesRE\Shoes_Moccasin_6</textureChoices>
+	<textureChoices>clothes\Shoes\ShoesRE\Shoes_Moccasin_7</textureChoices>
+	<textureChoices>clothes\Shoes\ShoesRE\Shoes_Moccasin_8</textureChoices>
+	<textureChoices>clothes\Shoes\ShoesRE\Shoes_Moccasin_9</textureChoices>
+</clothingItem>

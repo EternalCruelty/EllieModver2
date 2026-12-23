@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Static\Clothes\Boots_Platform\BootsRE_Platform_KneeHigh_M</m_MaleModel>
+	<m_FemaleModel>Static\Clothes\Boots_Platform\BootsRE_Platform_KneeHigh_F</m_FemaleModel>
+	<m_GUID>9933ad81-4891-4af5-bc00-027ef80a7df8</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>	
+	<m_Masks>8</m_Masks>	
+	<m_Masks>10</m_Masks>
+	<m_Masks>11</m_Masks>
+	<m_MasksFolder>media/textures/Clothes/Hat/Masks</m_MasksFolder>
+	<m_UnderlayMasksFolder>media/textures/Clothes/Masks/Masks_MediumBoots_3</m_UnderlayMasksFolder>
+	<textureChoices>clothes\Shoes\BootsRE_Platform\BootsRE_Leather_Platform_2B</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Platform\BootsRE_Leather_Platform_2C</textureChoices>
+
+</clothingItem>

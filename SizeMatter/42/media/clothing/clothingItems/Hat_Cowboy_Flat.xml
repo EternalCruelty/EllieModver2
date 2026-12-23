@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Static\Clothes\Hat_Cowboy_Flat</m_MaleModel>
+	<m_FemaleModel>Static\Clothes\Hat_Cowboy_Flat</m_FemaleModel>
+	<m_GUID>6ac05b0c-91f3-4e2b-ad61-1e42695b1686</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_HatCategory>Group02</m_HatCategory>
+	<m_MasksFolder>media/textures/Clothes/Hat/Masks</m_MasksFolder>
+	<textureChoices>clothes\hat\cowboy_cowsimmental</textureChoices>
+	<textureChoices>clothes\hat\cowboyhat_cowangus</textureChoices>
+	<textureChoices>clothes\hat\cowboyhat_cowholstein</textureChoices>
+	<textureChoices>clothes\hat\cowboyhat_black</textureChoices>
+	<textureChoices>clothes\hat\cowboyhat_brown</textureChoices>
+	<textureChoices>clothes\hat\cowboyhat_white</textureChoices>
+</clothingItem>

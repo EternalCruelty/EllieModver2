@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Static\Clothes\Boots_Heel\BootsRE_AnkleLowHeel_M</m_MaleModel>
+	<m_FemaleModel>Static\Clothes\Boots_Heel\BootsRE_AnkleLowHeel_F</m_FemaleModel>
+	<m_GUID>043f86a6-9ac7-48f7-811d-36825a582743</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>	
+	<m_Masks>11</m_Masks>
+	<m_MasksFolder>media/textures/Clothes/Hat/Masks</m_MasksFolder>	
+	<m_UnderlayMasksFolder>media\textures\clothes\Masks\Mask_Shoe_LowAnkle</m_UnderlayMasksFolder>	
+	
+	
+	
+	<textureChoices>clothes\Shoes\BootsRE\Boots_Leather_Ankle_0</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE\Boots_Leather_Ankle_1</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE\Boots_LeatherRed_Ankle_0</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE\Boots_LeatherRed_Ankle_1</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE\Boots_LeatherBrown_Ankle_0</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE\Boots_LeatherBrown_Ankle_1</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE\Boots_LeatherYellow_Ankle_0</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE\Boots_LeatherYellow_Ankle_1</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE\Boots_LeatherYellower_Ankle_0</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE\Boots_LeatherYellower_Ankle_1</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE\Boots_LeatherBlack_Ankle_0</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE\Boots_LeatherBlack_Ankle_1</textureChoices>
+
+</clothingItem>

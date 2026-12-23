@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Static\Clothes\Bob_Boots_Cowboy</m_MaleModel>
+	<m_FemaleModel>Static\Clothes\Kate_Boots_Cowgirl</m_FemaleModel>
+	<m_GUID>2d3bcd78-73c2-4cba-a619-9cc41bf9444d</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>	
+	<m_Masks>8</m_Masks>	
+	<m_Masks>10</m_Masks>
+	<m_Masks>11</m_Masks>
+	<m_MasksFolder>media/textures/Clothes/Hat/Masks</m_MasksFolder>
+	<m_UnderlayMasksFolder>media/textures/Clothes/Masks/Masks_MediumBoots_3A</m_UnderlayMasksFolder>
+	<textureChoices>clothes\Shoes\Boots\Boots_Leather_1</textureChoices>
+	<textureChoices>clothes\Shoes\Boots\Boots_Leather_1B</textureChoices>
+	<textureChoices>clothes\Shoes\Boots\Boots_Leather_1C</textureChoices>
+	<textureChoices>clothes\Shoes\Boots\Boots_Leather_1D</textureChoices>
+	<textureChoices>clothes\Shoes\Boots\Boots_Leather_1E</textureChoices>
+	<textureChoices>clothes\Shoes\Boots\Boots_Leather_3</textureChoices>
+	<textureChoices>clothes\Shoes\Boots\Boots_Leather_3B</textureChoices>
+	<textureChoices>clothes\Shoes\Boots\Boots_Leather_3C</textureChoices>
+
+</clothingItem>

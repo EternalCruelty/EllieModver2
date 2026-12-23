@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Static\Clothes\ShoesRE_Women_M</m_MaleModel>
+	<m_FemaleModel>Static\Clothes\ShoesRE_Women_Platform_F</m_FemaleModel>
+	<m_GUID>a268f4a3-2dad-42d9-ada1-4132f33a6004</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_Masks>11</m_Masks>	
+	<m_UnderlayMasksFolder>media\textures\clothes\Masks\Mask_WomensShoe</m_UnderlayMasksFolder>	
+	<textureChoices>clothes\Shoes\ShoesRE\Shoes_Women_1</textureChoices>
+	<textureChoices>clothes\Shoes\ShoesRE\Shoes_Women_1A</textureChoices>
+	<textureChoices>clothes\Shoes\ShoesRE\Shoes_Women_2</textureChoices>
+	<textureChoices>clothes\Shoes\ShoesRE\Shoes_Women_3</textureChoices>
+	<textureChoices>clothes\Shoes\ShoesRE\Shoes_Women_4</textureChoices>
+	<textureChoices>clothes\Shoes\ShoesRE\Shoes_Women_5</textureChoices>
+	<textureChoices>clothes\Shoes\ShoesRE\Shoes_Women_6</textureChoices>
+</clothingItem>

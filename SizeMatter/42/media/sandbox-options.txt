@@ -1,0 +1,231 @@
+VERSION = 1,
+option ViewpointSizeMatters.ZombiesEnabled
+{
+    type = boolean,
+    default = true,
+    page = ViewpointSizeMatters,
+    translation = ZombiesEnabled,
+}
+option ViewpointSizeMatters.ZombieDiversity
+{
+    type = enum,
+    numValues = 4,
+    default = 4,
+    page = ViewpointSizeMatters,
+    translation = ZombieDiversity,
+}
+option ViewpointSizeMatters.FunMode
+{
+    type = boolean,
+    default = false,
+    page = ViewpointSizeMatters,
+    translation = VSMFunMode,
+}
+option ViewpointSizeMatters.ZombieMinHeight
+{
+    type = integer,
+    min = 0,
+    max = 2147483646,
+    default = 155,
+    page = ViewpointSizeMatters,
+    translation = ZombieMinHeight,
+}
+option ViewpointSizeMatters.ZombieMaxHeight
+{
+    type = integer,
+    min = 0,
+    max = 2147483646,
+    default = 195,
+    page = ViewpointSizeMatters,
+    translation = ZombieMaxHeight,
+}
+option ViewpointSizeMatters.CharacterMinHeight
+{
+    type = integer,
+    min = 0,
+    max = 2147483646,
+    default = 145,
+    page = ViewpointSizeMatters,
+    translation = CharacterMinHeight,
+}
+option ViewpointSizeMatters.CharacterMaxHeight
+{
+    type = integer,
+    min = 0,
+    max = 2147483646,
+    default = 220,
+    page = ViewpointSizeMatters,
+    translation = CharacterMaxHeight,
+}
+
+option ViewpointSizeMatters.ZombieMinBodyShape
+{
+    type = integer,
+    min = -100,
+    max = 100,
+    default = -100,
+    page = ViewpointSizeMatters,
+    translation = ZombieMinBodyShape,
+}
+
+option ViewpointSizeMatters.ZombieMaxBodyShape
+{
+    type = integer,
+    min = -100,
+    max = 100,
+    default = 100,
+    page = ViewpointSizeMatters,
+    translation = ZombieMaxBodyShape,
+}
+
+option ViewpointSizeMatters.ZombieMinMuscular
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = ViewpointSizeMatters,
+    translation = ZombieMinMuscular,
+}
+
+option ViewpointSizeMatters.ZombieMaxMuscular
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 100,
+    page = ViewpointSizeMatters,
+    translation = ZombieMaxMuscular,
+}
+
+option ViewpointSizeMatters.CharacterMinBodyShape
+{
+    type = integer,
+    min = -100,
+    max = 100,
+    default = -100,
+    page = ViewpointSizeMatters,
+    translation = CharacterMinBodyShape,
+}
+
+option ViewpointSizeMatters.CharacterMaxBodyShape
+{
+    type = integer,
+    min = -100,
+    max = 100,
+    default = 100,
+    page = ViewpointSizeMatters,
+    translation = CharacterMaxBodyShape,
+}
+
+option ViewpointSizeMatters.CharacterMinMuscular
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = ViewpointSizeMatters,
+    translation = CharacterMinMuscular,
+}
+
+option ViewpointSizeMatters.CharacterMaxMuscular
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 100,
+    page = ViewpointSizeMatters,
+    translation = CharacterMaxMuscular,
+}
+
+option ViewpointSizeMatters.BodyShapeFromWeight
+{
+    type = boolean,
+    default = false,
+    page = ViewpointSizeMatters,
+    translation = VSMBodyShapeFromWeight,
+}
+
+option ViewpointSizeMatters.MuscleFromStrength
+{
+    type = boolean,
+    default = false,
+    page = ViewpointSizeMatters,
+    translation = VSMMuscleFromStrength,
+}
+
+option ViewpointSizeMatters.ZombieBodyByProfession
+{
+    type = boolean,
+    default = false,
+    page = ViewpointSizeMatters,
+    translation = VSMZombieBodyByProfession,
+}
+
+option ViewpointSizeMatters.ZombieTombBodies
+{
+    type = boolean,
+    default = false,
+    page = ViewpointSizeMatters,
+    translation = VSMZombieTombBodies,
+}
+
+option ViewpointSizeMatters.NPCMinHeight
+{
+    type = integer,
+    min = 0,
+    max = 2147483646,
+    default = 145,
+    page = ViewpointSizeMatters,
+    translation = NPCMinHeight,
+}
+
+option ViewpointSizeMatters.NPCMaxHeight
+{
+    type = integer,
+    min = 0,
+    max = 2147483646,
+    default = 220,
+    page = ViewpointSizeMatters,
+    translation = NPCMaxHeight,
+}
+
+option ViewpointSizeMatters.NPCMinBodyShape
+{
+    type = integer,
+    min = -100,
+    max = 100,
+    default = -100,
+    page = ViewpointSizeMatters,
+    translation = NPCMinBodyShape,
+}
+
+option ViewpointSizeMatters.NPCMaxBodyShape
+{
+    type = integer,
+    min = -100,
+    max = 100,
+    default = 100,
+    page = ViewpointSizeMatters,
+    translation = NPCMaxBodyShape,
+}
+
+option ViewpointSizeMatters.NPCMinMuscular
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 0,
+    page = ViewpointSizeMatters,
+    translation = NPCMinMuscular,
+}
+
+option ViewpointSizeMatters.NPCMaxMuscular
+{
+    type = integer,
+    min = 0,
+    max = 100,
+    default = 100,
+    page = ViewpointSizeMatters,
+    translation = NPCMaxMuscular,
+}

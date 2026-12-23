@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Static\Clothes\Boots_Pointy\BootsRE_PointySkull_AnkleLow_M</m_MaleModel>
+	<m_FemaleModel>Static\Clothes\Boots_Pointy\BootsRE_PointySkull_AnkleLow_F</m_FemaleModel>
+	<m_GUID>45975108-4e81-468d-872a-0ac3fd030718</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>	
+	<m_Masks>11</m_Masks>	
+	<m_UnderlayMasksFolder>media\textures\clothes\Masks\Mask_Shoe_LowAnkle</m_UnderlayMasksFolder>	
+	
+	<textureChoices>clothes\Shoes\BootsRE_Pointy\Boots_Leather_Pointy_1</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Pointy\Boots_Leather_Pointy_2</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Pointy\Boots_Leather_Pointy_3</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Pointy\Boots_Leather_Pointy_4</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Pointy\Boots_Leather_Pointy_5</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Pointy\Boots_Leather_Pointy_6</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Pointy\Boots_Leather_Pointy_8</textureChoices>
+
+</clothingItem>

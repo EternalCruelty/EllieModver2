@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Static\Clothes\Boots_FS3_Remake\FSV_BootsNew_Longest</m_MaleModel>
+	<m_FemaleModel>Static\Clothes\Boots_FS3_Remake\FSV_BootsNew_Longest</m_FemaleModel>
+	<m_GUID>b24d2aba-d06c-4170-85e9-efb96cd9b1e9</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>	
+	<m_Masks>8</m_Masks>	
+	<m_Masks>10</m_Masks>
+	<m_Masks>11</m_Masks>
+	<m_MasksFolder></m_MasksFolder>
+	<m_UnderlayMasksFolder>media/textures/Clothes/Masks/Masks_ThighHigh</m_UnderlayMasksFolder>
+	<textureChoices>clothes\Shoes\Boots_Heels\Boots_Leather_1X</textureChoices>		
+	<textureChoices>clothes\Shoes\Boots_Heels\Boots_Leather_1XB</textureChoices>
+	<textureChoices>clothes\Shoes\Boots_Heels\Boots_LeatherRed_1X</textureChoices>		
+	<textureChoices>clothes\Shoes\Boots_Heels\Boots_LeatherBrown_1X</textureChoices>
+	
+</clothingItem>

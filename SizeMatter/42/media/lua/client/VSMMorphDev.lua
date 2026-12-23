@@ -1,0 +1,1 @@
+-- Body editing moved to the Size and shape character tab.

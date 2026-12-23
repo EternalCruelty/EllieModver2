@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Static\Clothes\Boots_Generic\BootsRE_ThighHigh_M</m_MaleModel>
+	<m_FemaleModel>Static\Clothes\Boots_Generic\BootsRE_ThighHigh_F</m_FemaleModel>
+	<m_GUID>10d7ddfa-f133-43ff-a3bf-c8beb3454673</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>	
+	<m_Masks>8</m_Masks>	
+	<m_Masks>10</m_Masks>
+	<m_Masks>11</m_Masks>
+	<m_MasksFolder>media/textures/Clothes/Hat/Masks</m_MasksFolder>
+	<m_UnderlayMasksFolder>media/textures/Clothes/Masks/Masks_MediumBoots</m_UnderlayMasksFolder>
+	<textureChoices>clothes\Shoes\BootsRE_Converse_n_Military\BootsRE_Military_1</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Converse_n_Military\BootsRE_Military_2</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Converse_n_Military\BootsRE_Military_3</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Converse_n_Military\BootsRE_Military_4</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Converse_n_Military\BootsRE_Military_5</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Converse_n_Military\BootsRE_Military_6</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Converse_n_Military\BootsRE_Military_7</textureChoices>
+
+</clothingItem>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Static\Clothes\Boots_Generic\BootsRE_Generic_M</m_MaleModel>
+	<m_FemaleModel>Static\Clothes\Boots_Generic\BootsRE_Generic_F</m_FemaleModel>
+	<m_GUID>9121ec65-44c4-4354-94e7-9c97c51dfb1c</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>	
+	<m_Masks>8</m_Masks>	
+	<m_Masks>10</m_Masks>	
+	<m_MasksFolder>media/textures/Clothes/Hat/Masks</m_MasksFolder>
+	
+	
+	<textureChoices>clothes\Shoes\BootsRE_Converse_n_Military\BootsRE_Military_1C</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Converse_n_Military\BootsRE_Military_2C</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Converse_n_Military\BootsRE_Military_3C</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Converse_n_Military\BootsRE_Military_4C</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Converse_n_Military\BootsRE_Military_5C</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Converse_n_Military\BootsRE_Military_6C</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Converse_n_Military\BootsRE_Military_7C</textureChoices>
+
+</clothingItem>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Static\Clothes\ShoesRE_Trainer_M</m_MaleModel>
+	<m_FemaleModel>Static\Clothes\ShoesRE_Trainer_F</m_FemaleModel>
+	<m_GUID>6abee5b2-f3de-4931-93ae-eb90b50dc64e</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_Masks>11</m_Masks>	
+	<m_UnderlayMasksFolder>media\textures\clothes\Masks\Shoe_Generic</m_UnderlayMasksFolder>	
+	<textureChoices>clothes\Shoes\Shoes\Shoes_Trainers_C1</textureChoices>
+	<textureChoices>clothes\Shoes\Shoes\Shoes_Trainers_C2</textureChoices>
+	<textureChoices>clothes\Shoes\Shoes\Shoes_Trainers_C3</textureChoices>
+	<textureChoices>clothes\Shoes\Shoes\Shoes_Trainers_C4</textureChoices>
+	<textureChoices>clothes\Shoes\Shoes\Shoes_Trainers_C5</textureChoices>
+	<textureChoices>clothes\Shoes\Shoes\Shoes_Trainers_C6</textureChoices>
+	<textureChoices>clothes\Shoes\Shoes\Shoes_Trainers_C7</textureChoices>
+	<textureChoices>clothes\Shoes\Shoes\Shoes_Trainers_C8</textureChoices>
+</clothingItem>

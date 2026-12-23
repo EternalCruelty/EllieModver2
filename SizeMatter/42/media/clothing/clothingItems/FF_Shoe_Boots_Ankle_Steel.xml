@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Static\Clothes\BootsRE_Ankle_M</m_MaleModel>
+	<m_FemaleModel>Static\Clothes\BootsRE_Ankle_F</m_FemaleModel>
+	<m_GUID>b42f8209-c000-4d2a-b7f6-e38ced16033b</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>	
+	<m_Masks>8</m_Masks>	
+	<m_Masks>10</m_Masks>	
+	<m_Masks>11</m_Masks>
+	<m_UnderlayMasksFolder>media/textures/Clothes/Masks/Masks_MediumBoots_5</m_UnderlayMasksFolder>	
+	<textureChoices>clothes\Shoes\Boots_SteelTipped\Boots_Ankle_1</textureChoices>
+	<textureChoices>clothes\Shoes\Boots_SteelTipped\Boots_Ankle_1A</textureChoices>
+	<textureChoices>clothes\Shoes\Boots_SteelTipped\Boots_Ankle_1C</textureChoices>
+
+</clothingItem>

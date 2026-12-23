@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Static\Clothes\Bob_Boots_Cowboy</m_MaleModel>
+	<m_FemaleModel>Static\Clothes\Kate_Boots_Cowgirl</m_FemaleModel>
+	<m_GUID>9f0c6f6c-5766-4e82-81ac-3f2bea7903f3</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>	
+	<m_Masks>8</m_Masks>	
+	<m_Masks>10</m_Masks>
+	<m_Masks>11</m_Masks>
+	<m_MasksFolder>media/textures/Clothes/Hat/Masks</m_MasksFolder>
+	<m_UnderlayMasksFolder>media/textures/Clothes/Masks/Masks_MediumBoots_3A</m_UnderlayMasksFolder>
+	<textureChoices>clothes\Shoes\Boots_Cowboy\Boots_Cowboy_1</textureChoices>
+	<textureChoices>clothes\Shoes\Boots_Cowboy\Boots_Cowboy_2</textureChoices>
+	<textureChoices>clothes\Shoes\Boots_Cowboy\Boots_Cowboy_3</textureChoices>
+	<textureChoices>clothes\Shoes\Boots_Cowboy\Boots_Cowboy_4</textureChoices>
+	<textureChoices>clothes\Shoes\Boots_Cowboy\Boots_Cowboy_5</textureChoices>
+	<textureChoices>clothes\Shoes\Boots_Cowboy\Boots_Cowboy_6</textureChoices>
+
+</clothingItem>

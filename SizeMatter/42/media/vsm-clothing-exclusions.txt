@@ -1,0 +1,5 @@
+# Optional exclusions from automatic static-to-skinned conversion, one model per line.
+# Use the XML model path (without media/models_X or extension), for example:
+# static/clothes/my_rigid_accessory
+# Changes take effect when the clothing XML loads again; restart the game.
+# Does not disable ordinary skinned clothing deformation or existing XML patches.

@@ -1,0 +1,13 @@
+name=Size Matters 0.4.4.1
+id=SizeMatter
+author=sweed
+poster=poster.png
+description=Customize player and zombie height, body shape and muscular appearance. Live Size and shape controls, sandbox ranges, multiplayer synchronization, and optional Tomb's Player Body Overhaul and Project A-Life NPC support. PZ 42.22-42.23. Requires ZombieBuddy; Viewpoint is optional.
+modversion=0.4.4.1
+versionMin=42.22
+versionMax=42.23
+require=\ZombieBuddy
+ZBVersionMin=2.3.0
+ZBVersionMax=2.9.99
+javaJarFile=media/java/SizeMatter.jar
+javaPkgName=igorgogolev.zombieheight

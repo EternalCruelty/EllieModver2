@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Static\Clothes\Boots_Generic\ShoesRE_Generic_M</m_MaleModel>
+	<m_FemaleModel>Static\Clothes\Boots_Generic\ShoesRE_Generic_F</m_FemaleModel>
+	<m_GUID>1225017d-c696-4c76-ae0a-a7e85fbfea0b</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_Masks>11</m_Masks>	
+	<m_UnderlayMasksFolder>media\textures\clothes\Masks\Shoe_Generic</m_UnderlayMasksFolder>	
+	<textureChoices>clothes\Shoes\Shoes\Shoes_Common_1</textureChoices>
+	<textureChoices>clothes\Shoes\Shoes\Shoes_Common_2</textureChoices>
+	<textureChoices>clothes\Shoes\Shoes\Shoes_Common_3</textureChoices>
+	<textureChoices>clothes\Shoes\Shoes\Shoes_Common_4</textureChoices>
+	<textureChoices>clothes\Shoes\Shoes\Shoes_Common_5</textureChoices>
+	<textureChoices>clothes\Shoes\Shoes\Shoes_Common_6</textureChoices>
+	<textureChoices>clothes\Shoes\Shoes\Shoes_Common_7</textureChoices>
+	<textureChoices>clothes\Shoes\Shoes\Shoes_Common_8</textureChoices>
+</clothingItem>

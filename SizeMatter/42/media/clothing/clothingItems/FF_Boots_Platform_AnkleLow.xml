@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel>Static\Clothes\Boots_Platform\BootsRE_Platform_AnkleLow_M</m_MaleModel>
+	<m_FemaleModel>Static\Clothes\Boots_Platform\BootsRE_Platform_AnkleLow_F</m_FemaleModel>
+	<m_GUID>9fcc376d-4eb4-4509-90b2-49090b77f2de</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>	
+	<m_Masks>11</m_Masks>	
+	<m_UnderlayMasksFolder>media\textures\clothes\Masks\Mask_Shoe_LowAnkle</m_UnderlayMasksFolder>	
+	
+	<textureChoices>clothes\Shoes\BootsRE_Platform\BootsRE_Leather_Platform_1</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Platform\BootsRE_Leather_Platform_2A</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Platform\BootsRE_Leather_Platform_3</textureChoices>
+	<textureChoices>clothes\Shoes\BootsRE_Platform\BootsRE_Leather_Platform_3A</textureChoices>
+
+</clothingItem>
