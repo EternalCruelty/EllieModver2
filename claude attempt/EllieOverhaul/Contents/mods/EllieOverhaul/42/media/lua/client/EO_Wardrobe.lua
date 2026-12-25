@@ -427,7 +427,7 @@ local function scriptOf(cand)
         local ok, s = pcall(function() return cand.item:getScriptItem() end)
         if ok and s then return s end
     end
-    return getScriptManager():FindItem(cand.fullType)
+    return getScriptManager():getItem(cand.fullType)
 end
 
 local function assetOf(script)
