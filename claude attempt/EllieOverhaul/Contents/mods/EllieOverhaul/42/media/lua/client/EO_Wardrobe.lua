@@ -474,8 +474,9 @@ function Win:createChildren()
     self.model:setState("idle")
     self.model:setDirection(IsoDirections.S)
     self.model:setIsometric(false)
-    pcall(function() self.model:setDoRandomExtAnimations(true) end)
-    self.model:setAnimateWhilePaused(true)
+    -- Avoid extra animation work while the game is paused with the wardrobe open.
+    pcall(function() self.model:setDoRandomExtAnimations(false) end)
+    self.model:setAnimateWhilePaused(false)
     self.modelZoom = loadModelZoom()
     self.model:setZoom(self.modelZoom)
 
