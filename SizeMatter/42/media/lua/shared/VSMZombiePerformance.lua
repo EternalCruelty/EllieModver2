@@ -68,6 +68,23 @@ function M.profiles()
     return pool,signature
 end
 function M.assign(zombie)
+    if not M.enabled() then return nil end
+    local data=zombie:getModData()
+    local companion=data.VSM_CompanionBody
+    if data.WPCompanion==true and type(companion)=='table' then
+        local lo,hi=range('Height',155,195,settings.FunMode and 0 or 155,settings.FunMode and 2147483646 or 195)
+        local sl,sh=range('BodyShape',-100,100,-100,100)
+        local ml,mh=range('Muscular',0,100,0,100)
+        local cm=integer(companion.cm,lo,lo,hi)
+        data.ZomboidTest1_HeightCm_v1=cm
+        data.VSM_BodyShape=integer(companion.shape,0,sl,sh)
+        data.VSM_Muscular=integer(companion.muscle,0,ml,mh)
+        data.VSM_Details=type(companion.details)=='string' and #companion.details<=100 and companion.details or nil
+        if companion.bodyModel=='original' or companion.bodyModel=='tomb' then
+            data.VSM_BodyModel=companion.bodyModel
+        end
+        return cm
+    end
     local profiles,key=M.profiles()
     if not profiles then return nil end
     local id=zombie:getPersistentOutfitID()
