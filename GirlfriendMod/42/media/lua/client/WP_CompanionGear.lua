@@ -79,15 +79,35 @@ function Gear.outfit(state)
 end
 
 function Gear.takeClothing(player, index)
+    return Gear.removeClothing(player, index, false)
+end
+
+-- Wardrobe removal: regular mode stores the reconstructed garment in the companion bag;
+-- debug mode deliberately discards it. Capacity is checked before the outfit is changed.
+function Gear.removeClothing(player, index, debugMode)
     local state = GF.state(player)
-    if not state or state.dead or not GF.npc then return end
+    if not state or state.dead or not GF.npc then return false end
     local list = Gear.outfit(state)
-    local e = table.remove(list, index)
-    if not e then return end
-    local item = itemFromEntry(e)
-    if item then player:getInventory():AddItem(item) end
-    GF.trace("emily: took off %s", tostring(e.type))
+    local e = list[index]
+    if not e then return false end
+    if not debugMode then
+        local item = itemFromEntry(e)
+        if not item or not GF.bag then return false end
+        local weight = GF.bag.weightOf(item)
+        if GF.bag.weight(state) + weight > GF.bag.MAX + 0.001 then
+            return false
+        end
+        local stored = GF.bag.serialize(item)
+        -- Keep outfit-specific visual metadata that the generic bag serializer may not know.
+        stored.base = e.base or stored.base
+        stored.alt = e.alt or stored.alt
+        stored.name = e.name or stored.name
+        table.insert(GF.bag.entries(state), stored)
+    end
+    table.remove(list, index)
+    GF.trace("emily: took off %s%s", tostring(e.type), debugMode and " (debug delete)" or " (to companion bag)")
     redress(state)
+    return true
 end
 
 function Gear.giveClothing(player, item)
