@@ -752,6 +752,7 @@ function Win:onApply()
         return
     end
     local given, failed, removed = 0, 0, 0
+    local blockedSlots = {}
     -- Remove garments that were cleared or replaced in the preview before applying new ones.
     for key, original in pairs(self.original or {}) do
         local selected = self.slots[key]
@@ -763,12 +764,17 @@ function Win:onApply()
             end
             if index then
                 local ok, didRemove = pcall(GF.gear.removeClothing, player, index, self.debug)
-                if ok and didRemove then removed = removed + 1 else failed = failed + 1 end
+                if ok and didRemove then
+                    removed = removed + 1
+                else
+                    failed = failed + 1
+                    blockedSlots[key] = true
+                end
             end
         end
     end
-    for _, slot in pairs(self.slots) do
-        if slot.cand then
+    for key, slot in pairs(self.slots) do
+        if slot.cand and not blockedSlots[key] then
             local item = materialize(player, slot)
             if not item then
                 failed = failed + 1
