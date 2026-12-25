@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - ellie-platonic-audit
+      - ellie-session-memory-outfit-scale
   pull_request:
     branches:
       - main
@@ -24,7 +25,7 @@ jobs:
       - name: Check Lua syntax
         shell: bash
         run: |
-          find GirlfriendMod/42 'claude attempt/EllieOverhaul/Contents/mods/EllieOverhaul/42' -type f -name '*.lua' -print0 |
+          find GirlfriendMod/42 SizeMatter/42 'claude attempt/EllieOverhaul/Contents/mods/EllieOverhaul/42' -type f -name '*.lua' -print0 |
             while IFS= read -r -d '' file; do
               echo "Checking: $file"
               luac5.1 -p "$file"
