@@ -145,8 +145,8 @@ local function encodeSlots(slots, vsmBody)
     end
     if vsmBody then
         table.insert(records, "VSMBody1=" .. table.concat({
-            tostring(vsmBody.height), tostring(vsmBody.shape), tostring(vsmBody.muscle),
-            tostring(vsmBody.model or "original"), tostring(vsmBody.details or "")
+            tostring(vsmBody.height or vsmBody.cm), tostring(vsmBody.shape), tostring(vsmBody.muscle),
+            tostring(vsmBody.model or vsmBody.bodyModel or "original"), tostring(vsmBody.details or "")
         }, "|"))
     end
     table.sort(records)
@@ -283,8 +283,8 @@ end
 
 local function sameVSMBody(a, b)
     return type(a) == "table" and type(b) == "table"
-        and a.height == b.height and a.shape == b.shape and a.muscle == b.muscle
-        and a.model == b.model and a.details == b.details
+        and a.cm == b.cm and a.shape == b.shape and a.muscle == b.muscle
+        and a.bodyModel == b.bodyModel and a.details == b.details
 end
 
 local function applyVSMBody(npc, state, body)
@@ -778,6 +778,7 @@ function Win:onSizeUp()
 end
 
 function Win:onReset()
+    self.pendingVSM = nil
     self:loadData()
     self:refreshModel()
 end
@@ -904,10 +905,10 @@ function Win:onApply()
             end
         end
     end
-    if self.pendingVSM then applyVSMBody(GF.npc, state, self.pendingVSM) end
+    local bodyApplied = self.pendingVSM and applyVSMBody(GF.npc, state, self.pendingVSM) or false
     print("[EllieOverhaul] wardrobe applied: " .. given .. " given, " .. removed .. " removed, " .. failed .. " failed")
     pcall(function()
-        HaloTextHelper.addText(player, (given + removed) > 0 and (GF.name() .. ": wardrobe updated") or "Nothing changed")
+        HaloTextHelper.addText(player, (given + removed > 0 or bodyApplied) and (GF.name() .. ": wardrobe updated") or "Nothing changed")
     end)
     self:close()
 end
