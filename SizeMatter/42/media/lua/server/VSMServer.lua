@@ -171,8 +171,11 @@ local function requestZombies(player, args)
                     if cm then
                         Morph.assignZombie(zombie)
                         local d = zombie:getModData()
+                        local companion = d.WPCompanion == true
                         response[#response + 1] = { id = row.id, token = token, nonce = row.nonce, cm = cm,
-                            shape = d.VSM_BodyShape, muscle = d.VSM_Muscular }
+                            shape = d.VSM_BodyShape, muscle = d.VSM_Muscular, companion = companion,
+                            details = companion and d.VSM_Details or nil,
+                            bodyModel = companion and d.VSM_BodyModel or nil }
                     end
                 end
             end
