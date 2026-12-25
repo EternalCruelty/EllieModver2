@@ -26,6 +26,19 @@ local WP = GirlfriendMod
 local GF = WP.GF
 local Look = GF.Look
 
+-- Size Matters is optional for the wardrobe. When present, its own validation and
+-- body-model helpers are used rather than duplicating their rules here.
+local VSM = {}
+do
+    local okPolicy, policy = pcall(require, "VSMPolicy")
+    local okMorph, morph = pcall(require, "VSMMorphPolicy")
+    local okDetails, details = pcall(require, "VSMDetails")
+    local okBody, body = pcall(require, "VSMPlayerBody")
+    if okPolicy and okMorph and okDetails and okBody then
+        VSM.Policy, VSM.Morph, VSM.Details, VSM.Body = policy, morph, details, body
+    end
+end
+
 local W = {}
 EO.Wardrobe = W
 
@@ -116,7 +129,7 @@ local function writePresets(presets)
     return true
 end
 
-local function encodeSlots(slots)
+local function encodeSlots(slots, vsmBody)
     local records = {}
     for _, slot in pairs(slots or {}) do
         local fullType = slot.cand and slot.cand.fullType or (slot.entry and slot.entry.type)
@@ -129,6 +142,12 @@ local function encodeSlots(slots)
                 tostring(tint and tint[3] or "")
             }, ","))
         end
+    end
+    if vsmBody then
+        table.insert(records, "VSMBody1=" .. table.concat({
+            tostring(vsmBody.height), tostring(vsmBody.shape), tostring(vsmBody.muscle),
+            tostring(vsmBody.model or "original"), tostring(vsmBody.details or "")
+        }, "|"))
     end
     table.sort(records)
     return table.concat(records, ";")
@@ -229,6 +248,68 @@ local function decodeVanillaPreset(data)
     end
     return slots
 end
+
+-- Read the Size Matters payload used by saved_outfits.txt and by Ellie wardrobe
+-- presets. It is deliberately kept separate from clothing records.
+local function decodeVSMBody(data)
+    if not (VSM.Policy and VSM.Morph and VSM.Details and VSM.Body) then return nil end
+    local value
+    for record in string.gmatch(data or "", "[^;]+") do
+        local equals = string.find(record, "=", 1, true)
+        if equals and string.sub(record, 1, equals - 1) == "VSMBody1" then
+            value = string.sub(record, equals + 1)
+            break
+        end
+    end
+    if not value then return nil end
+    local heightText, shapeText, muscleText, model, detailText =
+        string.match(value, "^([^|]*)|([^|]*)|([^|]*)|([^|]*)|(.*)$")
+    local height, shape, muscle = tonumber(heightText), tonumber(shapeText), tonumber(muscleText)
+    if not VSM.Policy.zombieValid(height)
+            or not VSM.Morph.valid(shape, -100, 100)
+            or not VSM.Morph.valid(muscle, 0, 100)
+            or not VSM.Body.valid(model) then
+        print("[EllieOverhaul] ignored invalid Size Matters outfit data")
+        return nil
+    end
+    return {
+        height = height,
+        shape = shape,
+        muscle = muscle,
+        model = model,
+        details = VSM.Details.normalize(detailText or "")
+    }
+end
+
+local function sameVSMBody(a, b)
+    return type(a) == "table" and type(b) == "table"
+        and a.height == b.height and a.shape == b.shape and a.muscle == b.muscle
+        and a.model == b.model and a.details == b.details
+end
+
+local function applyVSMBody(npc, state, body)
+    if not npc or not state or not body or not VSM.Policy then return false end
+    local data = npc:getModData()
+    local ok, token = pcall(VSM.Policy.token, npc)
+    if not ok or not token then return false end
+    local saved = {
+        cm = body.height, shape = body.shape, muscle = body.muscle,
+        bodyModel = body.model, details = body.details
+    }
+    state.vsmBody = saved
+    data.VSM_CompanionBody = saved
+    data[VSM.Policy.KEY] = body.height
+    data.VSM_BodyShape = body.shape
+    data.VSM_Muscular = body.muscle
+    data.VSM_MorphZombieToken = token
+    data.VSM_ProfessionMorphToken = token
+    data[VSM.Details.KEY] = body.details
+    local model = VSM.Body.normalize(body.model)
+    if model then data[VSM.Body.KEY] = model end
+    pcall(function() npc:resetModelNextFrame() end)
+    return true
+end
+
 -- ---------------------------------------------------------------- candidates (normal mode)
 
 local function wornByPlayer(player, item)
@@ -707,7 +788,9 @@ function Win:onSavePreset()
         print("[EllieOverhaul] enter a preset name first")
         return
     end
-    local data = encodeSlots(self.slots)
+    local state = GF.state(self.player)
+    local vsmBody = self.pendingVSM or (state and state.vsmBody)
+    local data = encodeSlots(self.slots, vsmBody)
     if data == "" then
         print("[EllieOverhaul] no clothing selected to save")
         return
@@ -730,11 +813,13 @@ function Win:onLoadPreset()
         return
     end
     local loaded = decodeSlots(data)
-    if not next(loaded) then
-        print("[EllieOverhaul] wardrobe preset contains no currently available clothing: " .. name)
+    local vsmBody = decodeVSMBody(data)
+    if not next(loaded) and not vsmBody then
+        print("[EllieOverhaul] wardrobe preset contains no compatible clothing or Size Matters data: " .. name)
         return
     end
-    self.slots = loaded
+    if next(loaded) then self.slots = loaded end
+    self.pendingVSM = vsmBody
     self:refreshModel()
     print("[EllieOverhaul] loaded wardrobe preset: " .. name)
     pcall(function() HaloTextHelper.addText(self.player, "Loaded preset: " .. name) end)
@@ -763,12 +848,14 @@ function Win:onLoadVanillaPreset()
     local data = readVanillaPresets()[name]
     if not data then return end
     local loaded = decodeVanillaPreset(data)
-    if not next(loaded) then
-        print("[EllieOverhaul] vanilla preset has no clothing items recognized by this game: " .. name)
-        pcall(function() HaloTextHelper.addText(self.player, "No compatible clothing in preset") end)
+    local vsmBody = decodeVSMBody(data)
+    if not next(loaded) and not vsmBody then
+        print("[EllieOverhaul] vanilla preset has no compatible clothing or Size Matters data: " .. name)
+        pcall(function() HaloTextHelper.addText(self.player, "No compatible outfit data in preset") end)
         return
     end
-    self.slots = loaded
+    if next(loaded) then self.slots = loaded end
+    self.pendingVSM = vsmBody
     self:refreshModel()
     print("[EllieOverhaul] imported vanilla outfit preset: " .. name)
     pcall(function() HaloTextHelper.addText(self.player, "Imported preset: " .. name) end)
@@ -817,6 +904,7 @@ function Win:onApply()
             end
         end
     end
+    if self.pendingVSM then applyVSMBody(GF.npc, state, self.pendingVSM) end
     print("[EllieOverhaul] wardrobe applied: " .. given .. " given, " .. removed .. " removed, " .. failed .. " failed")
     pcall(function()
         HaloTextHelper.addText(player, (given + removed) > 0 and (GF.name() .. ": wardrobe updated") or "Nothing changed")
@@ -905,6 +993,19 @@ Events.OnKeyPressed.Add(function(key)
 end)
 
 -- ---------------------------------------------------------------- context menu next to Ellie
+
+-- Restore an imported Size Matters body after Ellie is found or spawned again.
+-- The saved companion state is authoritative; the VSM adapter prevents its normal
+-- zombie profile assignment from replacing these values.
+Events.OnZombieUpdate.Add(function(zombie)
+    if zombie ~= GF.npc then return end
+    local state = GF.state(nil)
+    local body = state and state.vsmBody
+    if not body or not VSM.Policy then return end
+    if not sameVSMBody(zombie:getModData().VSM_CompanionBody, body) then
+        applyVSMBody(zombie, state, body)
+    end
+end)
 
 Events.OnFillWorldObjectContextMenu.Add(function(playerNum, context, worldobjects, test)
     if test == true then return end
