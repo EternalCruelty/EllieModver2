@@ -99,11 +99,13 @@ function Bag.restore(e)
     if e.name then try(function() item:setName(e.name); item:setCustomName(true) end) end
     if e.key then try(function() item:setKeyId(e.key) end) end
     if e.fav then try(function() item:setFavorite(true) end) end
-    if e.tex or e.tint or e.hue then
+    if e.tex or e.tint or e.hue or e.base or e.alt then
         try(function()
             local iv = item:getVisual()
+            if e.base then iv:setBaseTexture(e.base) end
             if e.tex then iv:setTextureChoice(e.tex) end
             if e.hue then iv:setHue(e.hue) end
+            if e.alt then iv:setAlternateModelName(e.alt) end
             if e.tint then iv:setTint(ImmutableColor.new(e.tint[1], e.tint[2], e.tint[3], 1)) end
             item:synchWithVisual()
         end)
