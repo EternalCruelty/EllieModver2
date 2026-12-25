@@ -91,7 +91,6 @@ function M.assign(zombie)
     if id==0 then return nil end
     if id<0 then id=id+4294967296 end
     if math.floor(id/32768)%2==1 then id=id-32768 end
-    local data=zombie:getModData()
     local previous=data.VSM_ZombieProfileSlot
     if data.VSM_ZombieProfile==key and data.VSM_ZombieProfileToken==id and profiles[previous] then
         local row=profiles[previous]
