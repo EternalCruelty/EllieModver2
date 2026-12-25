@@ -5,9 +5,11 @@ local Body=require "VSMPlayerBody"
 local Morph = require "VSMMorphPolicy"
 local Weight = require "VSMWeightPolicy"
 local Controls = require "VSMControls"
-local function applyMorph(data, row)
+local function applyMorph(data, row, character)
     if row.details then data[Detail.KEY]=Detail.normalize(row.details) end
-    if Body.valid(row.bodyModel) then data[Body.KEY]=row.bodyModel end
+    if Body.valid(row.bodyModel) then
+        if character then Body.apply(character,row.bodyModel) else data[Body.KEY]=row.bodyModel end
+    end
     if Morph.valid(row.shape, -100, 100) and Morph.valid(row.muscle, 0, 100) then
         data.VSM_BodyShape, data.VSM_Muscular = row.shape, row.muscle
     end
@@ -57,7 +59,7 @@ local function playerRow(row)
     if player and player:getUsername() == row.user then
         local data = player:getModData()
         data[P.KEY], data[P.LIFE] = row.cm, row.life
-        applyMorph(data, row)
+        applyMorph(data, row, player)
         Controls.items(player)
         for _, entry in pairs(locals) do
             if entry.player == player and row.ack == true then entry.acknowledged = true end
@@ -88,8 +90,8 @@ Events.OnServerCommand.Add(function(module, command, args)
                 local state = zombie and confirmed[zombie]
                 if zombie and Performance.managed(zombie) and state and state.nonce == row.nonce and state.id == row.id and state.token == row.token and P.token(zombie) == row.token then
                     zombie:getModData()[P.KEY] = row.cm
-                    applyMorph(zombie:getModData(), row)
-                    if Performance.limited() then zombie:getModData().VSM_Details=nil end
+                    applyMorph(zombie:getModData(), row, zombie)
+                    if Performance.limited() and row.companion ~= true then zombie:getModData().VSM_Details=nil end
                     state.received = getTimestampMs()
                 end
             end
@@ -164,7 +166,7 @@ Events.OnTick.Add(function()
         local player = getPlayerByOnlineID(id)
         if remote[id] and player and player:getUsername() == row.user then
             player:getModData()[P.KEY], player:getModData()[P.LIFE] = row.cm, row.life
-            applyMorph(player:getModData(), row)
+            applyMorph(player:getModData(), row, player)
             Controls.items(player)
         end
     end
