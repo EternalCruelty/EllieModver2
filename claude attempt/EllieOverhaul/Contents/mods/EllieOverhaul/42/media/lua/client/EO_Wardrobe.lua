@@ -35,7 +35,7 @@ local ROW = math.max(FH + 10, 26)
 local PAD = 10
 local MODEL_W = 230
 local CAT_W = 150
-local RADIUS = 3
+local RADIUS = 2
 
 local COLORS = {
     { "Default", nil },
@@ -166,12 +166,20 @@ local VANILLA_PRESET_FILE = "saved_outfits.txt"
 local function readVanillaPresets()
     local presets = {}
     local reader = getFileReader(VANILLA_PRESET_FILE, false)
-    if not reader then return presets end
+    if not reader then
+        print("[EllieOverhaul] vanilla outfit file not found: " .. VANILLA_PRESET_FILE)
+        return presets
+    end
     local line = reader:readLine()
     while line do
-        local name, data = string.match(line, "^([^:]+):(.*)$")
-        if name and data and name ~= "VERSION=1" and data ~= "" then
-            presets[name] = data
+        -- The game format is: preset name : gender=...;Hat=Base.Item|...;
+        -- Split at the FIRST colon because Build 42 body-location names contain colons.
+        line = string.gsub(line, "\\r$", "")
+        local separator = string.find(line, ":", 1, true)
+        if separator and separator > 1 then
+            local name = string.sub(line, 1, separator - 1)
+            local data = string.sub(line, separator + 1)
+            if name ~= "VERSION=1" and data ~= "" then presets[name] = data end
         end
         line = reader:readLine()
     end
@@ -183,25 +191,37 @@ local function decodeVanillaPreset(data)
     local slots = {}
     local manager = getScriptManager()
     for record in string.gmatch(data or "", "[^;]+") do
-        local field, value = string.match(record, "^([^=]+)=(.*)$")
-        if field and value and field ~= "gender" and field ~= "skincolor"
-                and field ~= "name" and field ~= "hair" and field ~= "chesthair"
-                and field ~= "beard" and field ~= "Eyes" then
-            local fullType, extra = string.match(value, "^([^|]+)|?(.*)$")
-            if fullType and fullType ~= "" then
+        local equals = string.find(record, "=", 1, true)
+        if equals then
+            local field = string.sub(record, 1, equals - 1)
+            local value = string.sub(record, equals + 1)
+            if field ~= "gender" and field ~= "skincolor" and field ~= "name"
+                    and field ~= "hair" and field ~= "chesthair" and field ~= "beard"
+                    and field ~= "Eyes" and value ~= "" then
+                local pipe = string.find(value, "|", 1, true)
+                local fullType = pipe and string.sub(value, 1, pipe - 1) or value
+                local extra = pipe and string.sub(value, pipe + 1) or ""
                 local script = manager:FindItem(fullType)
-                if script then
+                if script and script:getItemType() == ItemType.CLOTHING then
                     local key = slotKey(script)
-                    if key and script:getItemType() == ItemType.CLOTHING then
+                    if key then
                         local tex, tint
                         if extra ~= "" then
-                            local r, g, b = string.match(extra, "^([%d%.%-]+),([%d%.%-]+),([%d%.%-]+)$")
-                            if r then tint = { tonumber(r), tonumber(g), tonumber(b) }
-                            else tex = tonumber(extra) end
+                            local r, g, b = string.match(extra,
+                                "^([%d%.%-]+),([%d%.%-]+),([%d%.%-]+)$")
+                            if r then
+                                tint = { tonumber(r), tonumber(g), tonumber(b) }
+                            else
+                                tex = tonumber(extra)
+                            end
                         end
                         local name = tostring(script:getDisplayName() or fullType)
                         local cand = { fullType = fullType, name = name, key = key, source = "vanilla preset" }
-                        slots[key] = { cand = cand, entry = { type = fullType, tex = tex, tint = tint }, name = name }
+                        slots[key] = {
+                            cand = cand,
+                            entry = { type = fullType, tex = tex, tint = tint },
+                            name = name
+                        }
                     end
                 end
             end
@@ -209,7 +229,6 @@ local function decodeVanillaPreset(data)
     end
     return slots
 end
-
 -- ---------------------------------------------------------------- candidates (normal mode)
 
 local function wornByPlayer(player, item)
@@ -509,14 +528,7 @@ function Win:createChildren()
     self.vanillaPreset:initialise()
     self:addChild(self.vanillaPreset)
     self.vanillaPresetNames = {}
-    local vanilla = readVanillaPresets()
-    for name in pairs(vanilla) do table.insert(self.vanillaPresetNames, name) end
-    table.sort(self.vanillaPresetNames)
-    for _, name in ipairs(self.vanillaPresetNames) do self.vanillaPreset:addOption(name) end
-    if #self.vanillaPresetNames == 0 then
-        self.vanillaPreset:addOption("(no vanilla presets found)")
-        self.vanillaPreset.disabled = true
-    end
+    self:refreshVanillaPresets()
     local vanillaButtonW = self.width - x0 - PAD * 3 - self.vanillaPreset:getWidth() - PAD
     self.loadVanillaBtn = newButton(self, "Import vanilla", Win.onLoadVanillaPreset,
         x0 + self.vanillaPreset:getWidth() + PAD, vanillaY, vanillaButtonW)
@@ -727,7 +739,25 @@ function Win:onLoadPreset()
     pcall(function() HaloTextHelper.addText(self.player, "Loaded preset: " .. name) end)
 end
 
+function Win:refreshVanillaPresets()
+    self.vanillaPreset:clear()
+    self.vanillaPresetNames = {}
+    local presets = readVanillaPresets()
+    for name in pairs(presets) do table.insert(self.vanillaPresetNames, name) end
+    table.sort(self.vanillaPresetNames)
+    for _, name in ipairs(self.vanillaPresetNames) do self.vanillaPreset:addOption(name) end
+    if #self.vanillaPresetNames == 0 then
+        self.vanillaPreset:addOption("(no vanilla presets found)")
+        self.vanillaPreset.disabled = true
+    else
+        self.vanillaPreset.disabled = false
+        self.vanillaPreset.selected = 1
+    end
+    print("[EllieOverhaul] loaded " .. tostring(#self.vanillaPresetNames) .. " vanilla outfit preset(s)")
+end
+
 function Win:onLoadVanillaPreset()
+    self:refreshVanillaPresets()
     local name = self.vanillaPresetNames and self.vanillaPresetNames[self.vanillaPreset.selected]
     if not name then return end
     local data = readVanillaPresets()[name]
