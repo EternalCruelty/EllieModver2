@@ -159,6 +159,57 @@ local function decodeSlots(data)
     return slots
 end
 
+-- Vanilla character-creator outfit presets (Zomboid/Lua/saved_outfits.txt).
+-- Build 42.13+ body-location names contain colons, so split each record at its FIRST colon only.
+local VANILLA_PRESET_FILE = "saved_outfits.txt"
+
+local function readVanillaPresets()
+    local presets = {}
+    local reader = getFileReader(VANILLA_PRESET_FILE, false)
+    if not reader then return presets end
+    local line = reader:readLine()
+    while line do
+        local name, data = string.match(line, "^([^:]+):(.*)$")
+        if name and data and name ~= "VERSION=1" and data ~= "" then
+            presets[name] = data
+        end
+        line = reader:readLine()
+    end
+    reader:close()
+    return presets
+end
+
+local function decodeVanillaPreset(data)
+    local slots = {}
+    local manager = getScriptManager()
+    for record in string.gmatch(data or "", "[^;]+") do
+        local field, value = string.match(record, "^([^=]+)=(.*)$")
+        if field and value and field ~= "gender" and field ~= "skincolor"
+                and field ~= "name" and field ~= "hair" and field ~= "chesthair"
+                and field ~= "beard" and field ~= "Eyes" then
+            local fullType, extra = string.match(value, "^([^|]+)|?(.*)$")
+            if fullType and fullType ~= "" then
+                local script = manager:FindItem(fullType)
+                if script then
+                    local key = slotKey(script)
+                    if key and script:getItemType() == ItemType.CLOTHING then
+                        local tex, tint
+                        if extra ~= "" then
+                            local r, g, b = string.match(extra, "^([%d%.%-]+),([%d%.%-]+),([%d%.%-]+)$")
+                            if r then tint = { tonumber(r), tonumber(g), tonumber(b) }
+                            else tex = tonumber(extra) end
+                        end
+                        local name = tostring(script:getDisplayName() or fullType)
+                        local cand = { fullType = fullType, name = name, key = key, source = "vanilla preset" }
+                        slots[key] = { cand = cand, entry = { type = fullType, tex = tex, tint = tint }, name = name }
+                    end
+                end
+            end
+        end
+    end
+    return slots
+end
+
 -- ---------------------------------------------------------------- candidates (normal mode)
 
 local function wornByPlayer(player, item)
@@ -324,10 +375,10 @@ end
 -- Ellie's current clothes as slots (key -> { entry, name, original }).
 local function currentSlots(state)
     local slots = {}
-    for _, e in ipairs(state and state.outfit or {}) do
+    for i, e in ipairs(state and state.outfit or {}) do
         local ok, item = pcall(GF.gear.itemFromEntry, e)
         local key = ok and item and slotKey(item)
-        if key then slots[key] = { entry = e, name = item:getDisplayName(), original = true } end
+        if key then slots[key] = { entry = e, name = item:getDisplayName(), original = true, outfitIndex = i } end
     end
     return slots
 end
@@ -422,13 +473,15 @@ function Win:createChildren()
     local itemsX = x0 + CAT_W + PAD
     local itemsW = self.width - itemsX - PAD
     local pickerH = ROW * 2 + 12 + FH
-    local listsH = self.height - listsTop - PAD * 2 - ROW * 3 - pickerH - 14
+    local listsH = self.height - listsTop - PAD * 2 - ROW * 4 - pickerH - 20
     self.catList = newList(self, x0, listsTop, CAT_W, listsH)
     self.catList:setOnMouseDownFunction(self, Win.onCategory)
     self.itemList = newList(self, itemsX, listsTop, itemsW, listsH)
     self.itemList.doDrawItem = drawItemRow
     self.itemList:setOnMouseDownFunction(self, Win.onPickItem)
     self.catX, self.itemsX, self.listsTop = x0, itemsX, listsTop
+    self.removeSlotBtn = newButton(self, "Remove selected slot", Win.onRemoveSlot,
+        x0, listsTop + listsH + 8, CAT_W)
 
     local py = listsTop + listsH + 8
     self.pickerY = py
@@ -451,6 +504,22 @@ function Win:createChildren()
     self.returnBtn = newButton(self, "Return my clothes", Win.onReturn, x0 + (bw + PAD) * 2, by, bw)
 
     local presetY = by - ROW * 2 - 12
+    local vanillaY = presetY - ROW - 6
+    self.vanillaPreset = ISComboBox:new(x0, vanillaY, math.floor((self.width - x0 - PAD * 3) * 0.68), ROW)
+    self.vanillaPreset:initialise()
+    self:addChild(self.vanillaPreset)
+    self.vanillaPresetNames = {}
+    local vanilla = readVanillaPresets()
+    for name in pairs(vanilla) do table.insert(self.vanillaPresetNames, name) end
+    table.sort(self.vanillaPresetNames)
+    for _, name in ipairs(self.vanillaPresetNames) do self.vanillaPreset:addOption(name) end
+    if #self.vanillaPresetNames == 0 then
+        self.vanillaPreset:addOption("(no vanilla presets found)")
+        self.vanillaPreset.disabled = true
+    end
+    local vanillaButtonW = self.width - x0 - PAD * 3 - self.vanillaPreset:getWidth() - PAD
+    self.loadVanillaBtn = newButton(self, "Import vanilla", Win.onLoadVanillaPreset,
+        x0 + self.vanillaPreset:getWidth() + PAD, vanillaY, vanillaButtonW)
     local presetInputW = math.floor((self.width - x0 - PAD * 3) * 0.58)
     self.presetName = ISTextEntryBox:new("", x0, presetY, presetInputW, ROW)
     self.presetName:initialise()
@@ -502,8 +571,8 @@ function Win:onCategory(key)
     self.itemList:clear()
     self.itemList.selected = 0
     local slot = self.slots[key]
-    if slot and slot.original then
-        self.itemList:addItem("(keep) " .. tostring(slot.name), { keep = true, key = key })
+    if slot then
+        self.itemList:addItem("(currently wearing) " .. tostring(slot.name), { keep = true, key = key })
     end
     for _, cand in ipairs(self.byKey[key] or {}) do
         self.itemList:addItem(cand.name .. "  [" .. cand.source .. "]", cand)
@@ -522,6 +591,23 @@ function Win:onPickItem(data)
         self:fillPickers(slot)
     end
     self:refreshModel()
+end
+
+function Win:onRemoveSlot()
+    local key = self.currentKey
+    if not key then return end
+    self.slots[key] = nil
+    self.itemList:clear()
+    self:fillPickers(nil)
+    self:refreshModel()
+    self.catList.items = {}
+    for k, cands in pairs(self.byKey) do
+        local label = slotLabel(k) .. " (" .. tostring(#cands) .. ")"
+        self.catList:addItem(label, k)
+    end
+    for k, slot in pairs(self.slots) do
+        if not self.byKey[k] then self.catList:addItem(slotLabel(k) .. " (0)", k) end
+    end
 end
 
 -- Variant and colour boxes for the chosen item.
@@ -641,6 +727,23 @@ function Win:onLoadPreset()
     pcall(function() HaloTextHelper.addText(self.player, "Loaded preset: " .. name) end)
 end
 
+function Win:onLoadVanillaPreset()
+    local name = self.vanillaPresetNames and self.vanillaPresetNames[self.vanillaPreset.selected]
+    if not name then return end
+    local data = readVanillaPresets()[name]
+    if not data then return end
+    local loaded = decodeVanillaPreset(data)
+    if not next(loaded) then
+        print("[EllieOverhaul] vanilla preset has no clothing items recognized by this game: " .. name)
+        pcall(function() HaloTextHelper.addText(self.player, "No compatible clothing in preset") end)
+        return
+    end
+    self.slots = loaded
+    self:refreshModel()
+    print("[EllieOverhaul] imported vanilla outfit preset: " .. name)
+    pcall(function() HaloTextHelper.addText(self.player, "Imported preset: " .. name) end)
+end
+
 function Win:onApply()
     local player = self.player
     local state = GF.state(player)
@@ -648,7 +751,22 @@ function Win:onApply()
         self:close()
         return
     end
-    local given, failed = 0, 0
+    local given, failed, removed = 0, 0, 0
+    -- Remove garments that were cleared or replaced in the preview before applying new ones.
+    for key, original in pairs(self.original or {}) do
+        local selected = self.slots[key]
+        local selectedType = selected and (selected.cand and selected.cand.fullType or selected.entry and selected.entry.type)
+        if not selected or (selectedType and selectedType ~= original.entry.type) then
+            local index
+            for i, e in ipairs(state.outfit or {}) do
+                if e == original.entry then index = i break end
+            end
+            if index then
+                local ok, didRemove = pcall(GF.gear.removeClothing, player, index, self.debug)
+                if ok and didRemove then removed = removed + 1 else failed = failed + 1 end
+            end
+        end
+    end
     for _, slot in pairs(self.slots) do
         if slot.cand then
             local item = materialize(player, slot)
@@ -663,9 +781,9 @@ function Win:onApply()
             end
         end
     end
-    print("[EllieOverhaul] wardrobe applied: " .. given .. " given, " .. failed .. " failed")
+    print("[EllieOverhaul] wardrobe applied: " .. given .. " given, " .. removed .. " removed, " .. failed .. " failed")
     pcall(function()
-        HaloTextHelper.addText(player, given > 0 and (GF.name() .. ": thanks!") or "Nothing changed")
+        HaloTextHelper.addText(player, (given + removed) > 0 and (GF.name() .. ": wardrobe updated") or "Nothing changed")
     end)
     self:close()
 end
