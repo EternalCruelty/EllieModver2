@@ -220,7 +220,9 @@ local function decodeVanillaPreset(data)
                 local pipe = string.find(value, "|", 1, true)
                 local fullType = pipe and string.sub(value, 1, pipe - 1) or value
                 local extra = pipe and string.sub(value, pipe + 1) or ""
-                local script = manager:FindItem(fullType)
+                -- ScriptManager exposes getItem() in this build; FindItem() is not
+                -- a Lua method here and aborts the entire preset import.
+                local script = manager:getItem(fullType)
                 if script and script:getItemType() == ItemType.CLOTHING then
                     local key = slotKey(script)
                     if key then
