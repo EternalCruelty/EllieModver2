@@ -757,7 +757,6 @@ function Win:refreshVanillaPresets()
 end
 
 function Win:onLoadVanillaPreset()
-    self:refreshVanillaPresets()
     local name = self.vanillaPresetNames and self.vanillaPresetNames[self.vanillaPreset.selected]
     if not name then return end
     local data = readVanillaPresets()[name]
